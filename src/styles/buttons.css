@@ -27,6 +27,12 @@
         width: fit-content;
     }
 
+    @media (max-width: 63.999rem) {
+        .btn {
+            min-width: 200px;
+        }
+    }
+
     .btn:hover {
         text-decoration: none;
     }
@@ -136,7 +142,9 @@
     }
 
     .link,
-    .link-small {
+    .link-small,
+    .link-light,
+    .link-small-light {
         align-items: center;
         color: var(--color-text-primary);
         --btn-icon-color: var(--color-icon-primary);
@@ -154,8 +162,16 @@
     }
 
     .link,
-    .link-small {
+    .link-small,
+    .link-light,
+    .link-small-light {
         font-size: var(--text-xs);
+    }
+
+    .link-light,
+    .link-small-light {
+        color: var(--color-link-inverse);
+        --btn-icon-color: var(--color-link-inverse);
     }
 
     .link-with-icon {
@@ -190,6 +206,32 @@
     .link-small.is-disabled {
         color: var(--color-text-secondary);
         --btn-icon-color: var(--color-icon-disabled);
+    }
+
+    .link-light:hover,
+    .link-light.is-hover,
+    .link-small-light:hover,
+    .link-small-light.is-hover {
+        color: var(--color-link-inverse-hover);
+        --btn-icon-color: var(--color-link-inverse-hover);
+    }
+
+    .link-light:active,
+    .link-light.is-active,
+    .link-small-light:active,
+    .link-small-light.is-active {
+        color: var(--color-link-inverse-active);
+        --btn-icon-color: var(--color-link-inverse-active);
+    }
+
+    .link-light:disabled,
+    .link-light[aria-disabled='true'],
+    .link-light.is-disabled,
+    .link-small-light:disabled,
+    .link-small-light[aria-disabled='true'],
+    .link-small-light.is-disabled {
+        color: var(--color-text-on-color-disabled);
+        --btn-icon-color: var(--color-icon-on-color-disabled);
     }
 
     .btn.btn-icon-only,
