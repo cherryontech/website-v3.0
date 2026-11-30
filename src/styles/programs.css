@@ -240,13 +240,6 @@ html {
     }
 }
 
-/* Mobile */
-@media (max-width: 767px) {
-    .hero_copy a {
-        width: 200px;
-    }
-}
-
 /* Tablet */
 @media (min-width: 768px) {
     .hero {
@@ -276,7 +269,8 @@ html {
     }
 
     .button-container {
-        flex-direction: row;
+        align-items: flex-start;
+        flex-direction: column;
         gap: 16px;
     }
 
