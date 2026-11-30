@@ -4,8 +4,6 @@ import { Fragment, useState, useEffect, type ReactNode } from 'react'
 import Icon from '../Icon'
 import { assetSrc } from '../../util/assetSrc'
 
-import type { ProgramTabSectionProps } from './data/program_tab_data.ts'
-
 type DropdownListProps<T> = {
     items: T[]
     getHeading: (item: T) => ReactNode
@@ -24,11 +22,6 @@ function TabSection<T>({
     const [activeTab, setActiveTab] = useState(items[0].subheading) //items[0].subheading
     const activeContent =
         items.find((t) => t.subheading === activeTab) ?? items[0]
-
-    useEffect(() => {
-        console.log('activeContent')
-        console.log(activeContent)
-    }, [])
 
     return (
         <>
@@ -55,10 +48,10 @@ function TabSection<T>({
                                 {items.map((tab, index) => (
                                     <div
                                         key={tab.subheading}
-                                        className={`program-tab-container${activeTab === tab.subheading ? '.active' : ''}`}
+                                        className={`program-tab-container ${activeTab === tab.subheading ? `.active` : ''}`}
                                     >
                                         <button
-                                            className={`program-tab-btn${activeTab === tab.subheading ? '.active' : ''}`}
+                                            className={`program-tab-btn ${activeTab === tab.subheading ? `.active` : ''}`}
                                             onClick={() =>
                                                 setActiveTab(tab.subheading)
                                             }
