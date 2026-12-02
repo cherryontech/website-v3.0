@@ -102,7 +102,7 @@ const Get_Involved_Page = () => {
                             </a>
                             <a
                                 href="#grow-and-fuel-the-mission"
-                                className="btn btn-secondary"
+                                className="btn btn-primary"
                             >
                                 Fuel the Mission
                             </a>
