@@ -80,25 +80,6 @@
         --btn-icon-color: var(--color-icon-primary);
     }
 
-    .btn-secondary {
-        background-color: var(--color-button-secondary);
-        box-shadow: 4px 4px 0 0 var(--color-button-tertiary);
-        color: var(--color-button-tertiary);
-        --btn-icon-color: var(--color-button-tertiary);
-    }
-
-    .btn-secondary:hover,
-    .btn-secondary.is-hover {
-        background-color: var(--color-button-secondary-hover);
-        box-shadow: 4px 4px 0 0 var(--color-button-secondary-shadow);
-    }
-
-    .btn-secondary:active,
-    .btn-secondary.is-active {
-        background-color: var(--color-button-secondary-active);
-        box-shadow: 4px 4px 0 0 var(--color-button-tertiary);
-    }
-
     .btn-stroke {
         background-color: var(--color-background-white);
         border: 2px solid var(--color-button-primary);
@@ -122,15 +103,6 @@
     .btn-primary:disabled,
     .btn-primary[aria-disabled='true'],
     .btn-primary.is-disabled,
-    .btn-secondary:disabled,
-    .btn-secondary[aria-disabled='true'],
-    .btn-secondary.is-disabled {
-        background-color: var(--color-button-separator);
-        color: var(--color-text-secondary);
-        box-shadow: 4px 4px 0 0 var(--color-button-shadow-disabled);
-        --btn-icon-color: var(--color-icon-on-color-disabled);
-    }
-
     .btn-stroke:disabled,
     .btn-stroke[aria-disabled='true'],
     .btn-stroke.is-disabled {

@@ -5,9 +5,9 @@ import Icon from '../components/Icon'
 
 const variants = [
     { label: 'Primary', variant: 'primary' },
-    { label: 'Secondary', variant: 'secondary' },
     { label: 'Stroke', variant: 'stroke' },
     { label: 'Link', variant: 'link' },
+    { label: 'Link Light', variant: 'link-light' },
 ] as const
 
 const states = [
@@ -63,13 +63,15 @@ const sections = [
                                     state={state.state}
                                     disabled={state.disabled}
                                     href={
-                                        variant.variant === 'link'
+                                        variant.variant === 'link' ||
+                                        variant.variant === 'link-light'
                                             ? '#'
                                             : undefined
                                     }
                                     class={
                                         section.hasArrow
-                                            ? variant.variant === 'link'
+                                            ? variant.variant === 'link' ||
+                                              variant.variant === 'link-light'
                                                 ? 'link-with-icon'
                                                 : 'btn-with-icon'
                                             : undefined
