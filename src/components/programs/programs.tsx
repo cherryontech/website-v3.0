@@ -155,7 +155,7 @@ const Programs_Page = () => {
                 id="cherry-launchpad"
             >
                 {/* Mobile version must use the DropdownList component*/}
-                <h2 className="cherry-squads__title display-2">
+                <h2 className="cherry-launchpad__title display-2">
                     Cherry Launchpad
                 </h2>
                 {/* 
@@ -207,11 +207,6 @@ const Programs_Page = () => {
                                                         )}
                                                     </ul>
                                                 )}
-
-                                                {index !==
-                                                    element.detailed_copy
-                                                        .length -
-                                                        1 && <hr />}
                                             </div>
                                         )
                                     )}
@@ -222,7 +217,7 @@ const Programs_Page = () => {
                 </div>
             </section>
 
-            <section className="cherry-squads section-pink">
+            <section id="cherry-squads" className="cherry-squads section-pink">
                 <h2 className="cherry-squads__title display-2">
                     Cherry Squads
                 </h2>
@@ -305,7 +300,7 @@ const Programs_Page = () => {
                 id="cherry-careers"
             >
                 {/* Desktop and mobile */}
-                <h2 className="cherry-squads__title display-2">
+                <h2 className="cherry-careers__title display-2">
                     Cherry Careers
                 </h2>
                 {/* 
@@ -359,11 +354,6 @@ const Programs_Page = () => {
                                                         )}
                                                     </ul>
                                                 )}
-
-                                                {index !==
-                                                    element.detailed_copy
-                                                        .length -
-                                                        1 && <hr />}
                                             </div>
                                         )
                                     )}

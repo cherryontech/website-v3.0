@@ -48,10 +48,10 @@ function TabSection<T>({
                                 {items.map((tab, index) => (
                                     <div
                                         key={tab.subheading}
-                                        className={`program-tab-container ${activeTab === tab.subheading ? `.active` : ''}`}
+                                        className="program-tab-container"
                                     >
                                         <button
-                                            className={`program-tab-btn ${activeTab === tab.subheading ? `.active` : ''}`}
+                                            className={`program-tab-btn ${activeTab === tab.subheading ? `active` : ''}`}
                                             onClick={() =>
                                                 setActiveTab(tab.subheading)
                                             }
@@ -97,7 +97,7 @@ function TabSection<T>({
                                                     (item, itemIndex) => (
                                                         <li key={itemIndex}>
                                                             <span className="font-bold">
-                                                                {item.opening}:
+                                                                {item.opening}
                                                             </span>{' '}
                                                             {item.details}
                                                         </li>

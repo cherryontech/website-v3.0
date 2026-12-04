@@ -63,22 +63,22 @@ export const launchpadTabs: SquadContent[] = [
                 type: 'list',
                 items: [
                     {
-                        opening: 'Format',
+                        opening: 'Format: ',
                         details:
                             'A guided team sprint mimicking a true production environment.',
                     },
                     {
-                        opening: 'Commitment',
+                        opening: 'Commitment: ',
                         details:
                             '7–10 hours weekly, designed to fit alongside work/studies.',
                     },
                     {
-                        opening: 'Milestones',
+                        opening: 'Milestones: ',
                         details:
                             'Structured tasks and mentorship to build/deploy a live project.',
                     },
                     {
-                        opening: 'Cost',
+                        opening: 'Cost: ',
                         details:
                             '100% free, with ways to give back through community support later.',
                     },
@@ -99,27 +99,27 @@ export const launchpadTabs: SquadContent[] = [
                 type: 'list',
                 items: [
                     {
-                        opening: 'Team Experience',
+                        opening: 'Team Experience: ',
                         details:
                             'Collaborate with developers, product managers, and UX designers/writers.',
                     },
                     {
-                        opening: 'MVP Launch',
+                        opening: 'MVP Launch: ',
                         details:
                             'Build a high-quality project from concept to deployment.',
                     },
                     {
-                        opening: 'Accessibility',
+                        opening: 'Accessibility: ',
                         details:
                             'Practice inclusive design/coding to meet industry standards.',
                     },
                     {
-                        opening: 'Tool Stack',
+                        opening: 'Tool Stack: ',
                         details:
                             'Gain hands-on experience with React, Tailwind, Figma, and Jira.',
                     },
                     {
-                        opening: 'Mentorship',
+                        opening: 'Mentorship: ',
                         details:
                             'Receive direct feedback/guidance from industry professionals.',
                     },
@@ -140,27 +140,27 @@ export const launchpadTabs: SquadContent[] = [
                 type: 'list',
                 items: [
                     {
-                        opening: 'Community',
+                        opening: 'Community: ',
                         details:
                             'You identify as an underrepresented and marginalized gender (i.e., Women, Non-binary, Trans).',
                     },
                     {
-                        opening: 'Career Path',
+                        opening: 'Career Path: ',
                         details:
                             'You aspire to be a developer, product manager, or UX designer/writer.',
                     },
                     {
-                        opening: 'Readiness',
+                        opening: 'Readiness: ',
                         details:
                             'You already have foundational skills and plan to job hunt within the next 1-3 months.',
                     },
                     {
-                        opening: 'Portfolio',
+                        opening: 'Portfolio: ',
                         details:
                             'You want to add a collaborative, live project to your resume.',
                     },
                     {
-                        opening: 'Values',
+                        opening: 'Values: ',
                         details:
                             'You are committed to accessibility and empowering your peers.',
                     },
@@ -181,27 +181,27 @@ export const launchpadTabs: SquadContent[] = [
                 type: 'list',
                 items: [
                     {
-                        opening: 'Weeks 1–2',
+                        opening: 'Weeks 1–2: ',
                         details:
                             'Team formation, project scoping, and onboarding.',
                     },
                     {
-                        opening: 'Weeks 3–10',
+                        opening: 'Weeks 3–10: ',
                         details:
                             'Sprint cycles with weekly milestones and check-ins.',
                     },
                     {
-                        opening: 'Weeks 11–13',
+                        opening: 'Weeks 11–13: ',
                         details:
                             'Build and integration sprints toward a working product.',
                     },
                     {
-                        opening: 'Weeks 14–15',
+                        opening: 'Weeks 14–15: ',
                         details:
                             'Final deployment, demo day, and community celebration.',
                     },
                     {
-                        opening: 'Launch (Week 15)',
+                        opening: 'Launch (Week 15): ',
                         details:
                             'Present to the community and join our alumni network.',
                     },
@@ -247,17 +247,17 @@ export const careersTabs: SquadContent[] = [
                 type: 'list',
                 items: [
                     {
-                        opening: 'Foundations & Storytelling',
+                        opening: 'Foundations & Storytelling: ',
                         details:
                             'Map out your career targets, build workplace confidence, and learn how to articulate your personal narrative and transferable skills.',
                     },
                     {
-                        opening: 'Asset Optimization',
+                        opening: 'Asset Optimization: ',
                         details:
                             'Tailor your resume, LinkedIn profile, and GitHub/ portfolio to showcase your highest-impact project work and attract tech recruiters. Learn effective strategies for focused industry networking.',
                     },
                     {
-                        opening: 'Interview Readiness',
+                        opening: 'Interview Readiness: ',
                         details:
                             'Prepare for the real hiring environment with discipline-specific mock interviews, behavioural prep, and direct, actionable feedback from industry mentors.',
                     },

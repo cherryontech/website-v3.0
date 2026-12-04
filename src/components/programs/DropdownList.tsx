@@ -70,10 +70,14 @@ export default function DropdownList<T>({
                                     className={classNames.copy}
                                 >
                                     {tabImage && (
-                                        <img
-                                            src={assetSrc(tabImage(item))}
-                                            alt=""
-                                        />
+                                        <>
+                                            <br />
+                                            <img
+                                                src={assetSrc(tabImage(item))}
+                                                alt=""
+                                            />
+                                            <br />
+                                        </>
                                     )}
 
                                     {renderContent(item)}
