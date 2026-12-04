@@ -77,7 +77,7 @@ const VolunteerSection = () => {
             >
                 <div className="volunteer-container">
                     <div className="text-container header-content-container">
-                        <h1>Our Helping Cherries</h1>
+                        <h1 id="volunteers-title">Our Helping Cherries</h1>
                         <p>
                             Cherry On Tech is powered by an incredible, rotating
                             squad of mentors and community members who dedicate

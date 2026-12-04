@@ -18,7 +18,10 @@ interface FieldsTable {
 
 interface SponsorResponse {
     id: string
-    fields: FieldsTable
+    sponsorName: string
+    logo: string
+    activeStatus: string
+    websiteLink: string
 }
 
 const SponsorList = () => {
@@ -68,29 +71,30 @@ const SponsorList = () => {
         return () => controller.abort()
     }, [])
 
-    //placeholder for fetching sponor records
+    useEffect(() => {
+        console.log('records')
+        console.log(records)
+    }, [records])
 
     return (
         <>
             <div className="sponsor-list">
                 {records &&
                     records.map((record, index) => {
-                        return (
-                            <div className="sponsor" key={index}>
-                                <a
-                                    href={`${record.fields['Website Link']}`}
-                                    target="_blank"
-                                    aria-label={`${record.fields['Sponsor Name']} logo (website opens in a new tab)`}
-                                >
-                                    <img
-                                        src={assetSrc(
-                                            record.fields.Logo[0].thumbnails
-                                                .large.url
-                                        )}
-                                        alt={`${record.fields['Sponsor Name']} logo image`}
-                                    />
-                                </a>
-                            </div>
+                        return record.activeStatus === 'Yes' ? (
+                            <a
+                                className="sponsor"
+                                href={`${record.websiteLink}`}
+                                target="_blank"
+                                aria-label={`${record.sponsorName} logo (website opens in a new tab)`}
+                            >
+                                <img
+                                    src={assetSrc(record.logo)}
+                                    alt={`${record.sponsorName} logo image`}
+                                />
+                            </a>
+                        ) : (
+                            ''
                         )
                     })}
             </div>
