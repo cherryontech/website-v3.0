@@ -71,11 +71,6 @@ const SponsorList = () => {
         return () => controller.abort()
     }, [])
 
-    useEffect(() => {
-        console.log('records')
-        console.log(records)
-    }, [records])
-
     return (
         <>
             <div className="sponsor-list">
