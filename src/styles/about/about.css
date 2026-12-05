@@ -359,6 +359,14 @@ section {
     }
 }
 
+@media (max-width: 47.999rem) {
+    .hero-details > .btn,
+    .sponsor-text > .btn,
+    .empty-state-card > .btn {
+        align-self: center;
+    }
+}
+
 @media (min-width: 48rem) {
     section {
         padding: var(--spacing-25x, 100px) var(--spacing-15x, 60px);

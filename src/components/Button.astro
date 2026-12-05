@@ -1,5 +1,5 @@
 ---
-type ButtonVariant = 'primary' | 'secondary' | 'stroke' | 'link'
+type ButtonVariant = 'primary' | 'stroke' | 'link' | 'link-light'
 type ButtonSize = 'large' | 'small'
 type ButtonState = 'default' | 'hover' | 'active' | 'disabled'
 type ButtonKind = 'button' | 'submit' | 'reset'
@@ -29,12 +29,21 @@ const {
 } = Astro.props
 
 const isDisabled = disabled || state === 'disabled'
-const isLink = variant === 'link' || Boolean(href)
+const isLinkVariant = variant === 'link' || variant === 'link-light'
+const isLink = isLinkVariant || Boolean(href)
 const isIconOnly = buttonType === 'icon-only'
 const buttonClass = [
-    variant === 'link' ? (size === 'small' ? 'link-small' : 'link') : 'btn',
-    variant !== 'link' ? `btn-${variant}` : '',
-    variant !== 'link' && size === 'small' ? 'btn-small' : '',
+    isLinkVariant
+        ? variant === 'link-light'
+            ? size === 'small'
+                ? 'link-small link-small-light'
+                : 'link link-light'
+            : size === 'small'
+              ? 'link-small'
+              : 'link'
+        : 'btn',
+    !isLinkVariant ? `btn-${variant}` : '',
+    !isLinkVariant && size === 'small' ? 'btn-small' : '',
     isIconOnly ? 'btn-icon-only' : '',
     state === 'hover' ? 'is-hover' : '',
     state === 'active' ? 'is-active' : '',
