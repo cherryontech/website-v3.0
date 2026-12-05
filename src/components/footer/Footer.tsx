@@ -35,7 +35,10 @@ export default function Footer({ currentPath }: FooterProps) {
                         {isPolicyPage
                             ? 'Still have questions? Reach out anytime at: '
                             : "Questions, ideas, or just saying hello? We'd love to hear from you: "}
-                        <a href="mailto:info@cherryontech.org">
+                        <a
+                            href="mailto:info@cherryontech.org"
+                            className="link-light"
+                        >
                             info@cherryontech.org
                         </a>
                     </div>
@@ -81,6 +84,7 @@ export default function Footer({ currentPath }: FooterProps) {
                             <li>
                                 <a
                                     href="/terms-and-conditions"
+                                    className="link-light"
                                     aria-current={
                                         normalizedPath ===
                                         '/terms-and-conditions'
@@ -94,6 +98,7 @@ export default function Footer({ currentPath }: FooterProps) {
                             <li>
                                 <a
                                     href="/privacy-policy"
+                                    className="link-light"
                                     aria-current={
                                         normalizedPath === '/privacy-policy'
                                             ? 'page'
@@ -106,6 +111,7 @@ export default function Footer({ currentPath }: FooterProps) {
                             <li>
                                 <a
                                     href="/code-of-conduct"
+                                    className="link-light"
                                     aria-current={
                                         normalizedPath === '/code-of-conduct'
                                             ? 'page'
@@ -125,6 +131,7 @@ export default function Footer({ currentPath }: FooterProps) {
                                     <a
                                         target="_blank"
                                         href="https://www.linkedin.com/company/cherry-on-tech"
+                                        className="link-light"
                                     >
                                         LinkedIn
                                     </a>
@@ -133,6 +140,7 @@ export default function Footer({ currentPath }: FooterProps) {
                                     <a
                                         target="_blank"
                                         href="https://www.instagram.com/cherryontech/"
+                                        className="link-light"
                                     >
                                         Instagram
                                     </a>

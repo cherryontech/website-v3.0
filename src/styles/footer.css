@@ -64,7 +64,15 @@
 }
 
 .footer--policy a[aria-current='page'] {
-    color: var(--color-link-primary);
+    color: var(--color-link-inverse-active);
+}
+
+.footer--policy a[aria-current='page']:hover {
+    color: var(--color-link-inverse-hover);
+}
+
+.footer--policy a[aria-current='page']:active {
+    color: var(--color-link-inverse-active);
 }
 
 .footer-top-text {

@@ -145,9 +145,9 @@ a.subheading {
     margin-bottom: 24px;
 }
 
-.mobile-button-container .btn-secondary,
+.mobile-button-container .btn-primary,
 .mobile-button-container .btn-stroke {
-    width: 100%;
+    width: fit-content;
     text-align: center;
 }
 

@@ -147,6 +147,13 @@ body {
     margin-top: var(--spacing-8, 32px);
 }
 
+@media (max-width: 47.999rem) {
+    .intro .section-copy .btn,
+    .support .section-copy .btn {
+        margin-inline: auto;
+    }
+}
+
 .section-copy {
     max-width: 500px;
 }
