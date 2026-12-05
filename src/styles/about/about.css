@@ -206,20 +206,50 @@ section {
 
 .sponsor-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-    gap: var(--spacing-15, 60px);
-    justify-content: center;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--spacing-4, 16px);
+    align-items: center;
+    justify-items: center;
+    /* The mobile section column is inset twice. Let the logos use that inset so they render larger. */
+    width: calc(100% + var(--spacing-12, 48px) + var(--spacing-6, 24px));
+    margin-inline: calc(
+        (var(--spacing-12, 48px) + var(--spacing-6, 24px)) / -2
+    );
+}
+
+/* Fewer than five logos share the same full row instead of leaving empty columns. */
+.sponsor-list:has(> :nth-child(1):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.sponsor-list:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sponsor-list:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sponsor-list:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .sponsor {
     display: flex;
-    align-self: center;
-    min-height: 35px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .sponsor img {
-    min-height: 100%;
-    min-width: 100%;
+    width: 100%;
+    height: auto;
+    max-height: 72px;
+    object-fit: contain;
+    object-position: center;
 }
 
 .section-directors {
@@ -440,8 +470,18 @@ section {
     }
 
     .sponsor-list {
-        grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
-        gap: var(--spacing-15, 60px);
+        width: 100%;
+        margin-inline: 0;
+        gap: var(--spacing-10, 40px);
+    }
+
+    .sponsor {
+        min-height: 55px;
+    }
+
+    .sponsor img {
+        height: 55px;
+        max-height: none;
     }
 
     .member-list {
@@ -577,16 +617,7 @@ section {
     }
 
     .sponsor-list {
-        grid-template-columns: repeat(5, 1fr);
         gap: var(--spacing-15, 60px);
-    }
-
-    .sponsor {
-        min-height: 55px;
-    }
-
-    .sponsor img {
-        min-height: 55px;
     }
 
     .section-directors {
