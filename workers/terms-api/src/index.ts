@@ -55,13 +55,17 @@ interface AirtableSponsorsResponse {
 }
 
 interface TermsSection {
-    heading: string
+    heading?: string
     headingLevel: 2 | 3
     body: string
     displayOrder: number
 }
 
-const endpointPath = '/api/v1/policies/terms-and-conditions'
+const policyEndpoints: Record<string, string> = {
+    '/api/v1/policies/terms-and-conditions': 'Terms and Conditions',
+    '/api/v1/policies/privacy-policy': 'Privacy Policy',
+    '/api/v1/policies/code-of-conduct': 'Code of Conduct',
+}
 const volunteersEndpointPath = '/api/v1/volunteers'
 const fields = [
     'Heading Text',
@@ -103,8 +107,10 @@ const jsonResponse = (
         },
     })
 
-async function fetchPublishedRecords(env: Env): Promise<AirtableRecord[]> {
-    const tableName = env.AIRTABLE_TABLE_NAME || 'Terms and Conditions'
+async function fetchPublishedRecords(
+    env: Env,
+    tableName: string
+): Promise<AirtableRecord[]> {
     let offset: string | undefined
     const records: AirtableRecord[] = []
 
@@ -234,7 +240,7 @@ function toSponsorsPayload(records: AirtableSponsorRecord[]) {
         .sort((left, right) => left.displayOrder - right.displayOrder)
 }
 
-function toTermsPayload(records: AirtableRecord[]) {
+function toPolicyPayload(records: AirtableRecord[]) {
     let lastUpdated: string | null = null
     const sections: TermsSection[] = []
 
@@ -242,9 +248,7 @@ function toTermsPayload(records: AirtableRecord[]) {
         const { fields: recordFields } = record
         const heading = recordFields['Heading Text']?.trim()
 
-        if (!heading) continue
-
-        if (heading.toLowerCase() === 'last updated') {
+        if (heading?.toLowerCase() === 'last updated') {
             lastUpdated = recordFields['Last Updated'] ?? null
             continue
         }
@@ -253,7 +257,7 @@ function toTermsPayload(records: AirtableRecord[]) {
         if (!body) continue
 
         sections.push({
-            heading,
+            heading: heading || undefined,
             headingLevel: recordFields['Heading Style'] === 'Heading 2' ? 3 : 2,
             body,
             displayOrder: recordFields['Display Order'] ?? 0,
@@ -283,12 +287,9 @@ export default {
 
         const isVolunteersEndpoint = url.pathname === volunteersEndpointPath
         const isSponsorsEndpoint = url.pathname === sponsorsEndpointPath
+        const policyTableName = policyEndpoints[url.pathname]
 
-        if (
-            url.pathname !== endpointPath &&
-            !isVolunteersEndpoint &&
-            !isSponsorsEndpoint
-        ) {
+        if (!policyTableName && !isVolunteersEndpoint && !isSponsorsEndpoint) {
             return jsonResponse({ error: 'Not found' }, 404, false)
         }
 
@@ -322,23 +323,34 @@ export default {
             Number.isFinite(configuredCacheTtl) && configuredCacheTtl > 0
                 ? Math.floor(configuredCacheTtl)
                 : 86400
-        const activeEndpointPath = isSponsorsEndpoint
-            ? sponsorsEndpointPath
-            : isVolunteersEndpoint
-              ? volunteersEndpointPath
-              : endpointPath
-        const cacheKey = new Request(new URL(activeEndpointPath, url.origin), {
+        const cacheKey = new Request(new URL(url.pathname, url.origin), {
             method: 'GET',
         })
         const cached = await cache.match(cacheKey)
         if (cached) return cached
 
         try {
+            const policyTable =
+                url.pathname === '/api/v1/policies/terms-and-conditions' &&
+                env.AIRTABLE_TABLE_NAME
+                    ? env.AIRTABLE_TABLE_NAME
+                    : policyTableName
             const payload = isSponsorsEndpoint
                 ? toSponsorsPayload(await fetchSponsorRecords(env))
                 : isVolunteersEndpoint
                   ? toVolunteersPayload(await fetchVolunteerRecords(env))
-                  : toTermsPayload(await fetchPublishedRecords(env))
+                  : policyTable
+                    ? toPolicyPayload(
+                          await fetchPublishedRecords(env, policyTable)
+                      )
+                    : null
+            if (!payload) {
+                return jsonResponse(
+                    { error: 'Unable to load policy content' },
+                    502,
+                    false
+                )
+            }
             const response = jsonResponse(payload, 200, true, cacheTtlSeconds)
             await cache.put(cacheKey, response.clone())
             return response
@@ -347,7 +359,7 @@ export default {
                 ? 'sponsor records'
                 : isVolunteersEndpoint
                   ? 'volunteer records'
-                  : 'Terms and Conditions'
+                  : policyTableName
             return jsonResponse(
                 { error: `Unable to load ${resourceName}` },
                 502,
