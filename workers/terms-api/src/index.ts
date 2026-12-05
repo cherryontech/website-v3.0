@@ -351,7 +351,8 @@ export default {
                     false
                 )
             }
-            const response = jsonResponse(payload, 200, true, cacheTtlSeconds)
+            const responseCacheTtl = isSponsorsEndpoint ? 3600 : cacheTtlSeconds
+            const response = jsonResponse(payload, 200, true, responseCacheTtl)
             await cache.put(cacheKey, response.clone())
             return response
         } catch {
