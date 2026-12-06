@@ -10,9 +10,31 @@ type DropdownListProps<T> = {
     renderContent: (item: T) => ReactNode
     getKey?: (item: T, index: number) => string | number
     tabImage?: (item: T) => (SvgComponent & ImageMetadata) | undefined
+    sectionType: string
+}
+
+const systemMessages = {
+    loading_msg_branded: 'Cherry-picking the goods...🍒',
+    global_err_fetch_failed: {
+        headline: 'Temporarily unavailable.',
+        uiCopy: 'Unable to fetch {content_type} right now.',
+    },
+}
+
+interface ProgramStatusResponse {
+    programName: string
+    cohortName: string
+    status: string
+    appStartDate: Date
+    appEndDate: Date
+    cohortStartDate: Date
+    cohortEndDate: Date
+    formattedCohortDates: string
+    formattedAppWindow: string
 }
 
 function TabSection<T>({
+    sectionType,
     items,
     getHeading,
     renderContent,
@@ -22,6 +44,54 @@ function TabSection<T>({
     const [activeTab, setActiveTab] = useState(items[0].subheading) //items[0].subheading
     const activeContent =
         items.find((t) => t.subheading === activeTab) ?? items[0]
+
+    const [records, setRecords] = useState<ProgramStatusResponse[] | null>(null)
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => {
+        const apiUrl = import.meta.env.PUBLIC_CONTENT_API_URL?.replace(
+            /\/$/,
+            ''
+        )
+        if (!apiUrl) {
+            setError(
+                systemMessages.global_err_fetch_failed.uiCopy.replace(
+                    '{content_type}',
+                    'program status records'
+                )
+            )
+            return
+        }
+
+        const controller = new AbortController()
+
+        fetch(`${apiUrl}/api/v1/program-status`, {
+            signal: controller.signal,
+        })
+            .then((response) => {
+                if (!response.ok) throw new Error('Request failed')
+                console.log('response.json()')
+                console.log(response.json())
+                return response.json() as Promise<ProgramStatusResponse[]>
+            })
+            .then(setRecords)
+            .catch((fetchError: unknown) => {
+                if (
+                    fetchError instanceof DOMException &&
+                    fetchError.name === 'AbortError'
+                ) {
+                    return
+                }
+                setError(
+                    systemMessages.global_err_fetch_failed.uiCopy.replace(
+                        '{content_type}',
+                        'program status records'
+                    )
+                )
+            })
+
+        return () => controller.abort()
+    }, [])
 
     return (
         <>
@@ -34,10 +104,20 @@ function TabSection<T>({
                                 <p className="cohort-status-subtitle font-bold">
                                     Status Subtitle
                                 </p>
-                                <p>Cohort status description</p>
+                                <p>
+                                    Our cohorts typically run once a year in the
+                                    Fall. Sign up for the Cherry On Tech
+                                    newsletter to get notified as soon as new
+                                    cohort dates and application windows are
+                                    announced!
+                                </p>
                             </div>
-                            <a href="#" className="btn btn-stroke">
-                                This is a test
+                            <a
+                                href="https://www.linkedin.com/newsletters/cherryontech-newsletter-7164685602104225792/"
+                                className="btn btn-stroke"
+                                target="_blank"
+                            >
+                                Subscribe for Updates
                                 <Icon name="arrow-right" />
                             </a>
 

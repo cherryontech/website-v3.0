@@ -102,7 +102,7 @@ const Get_Involved_Page = () => {
                             </a>
                             <a
                                 href="#grow-and-fuel-the-mission"
-                                className="btn btn-secondary"
+                                className="btn btn-primary"
                             >
                                 Fuel the Mission
                             </a>
@@ -199,7 +199,7 @@ const Get_Involved_Page = () => {
                             href="https://www.zeffy.com/en-CA/donation-form/help-underrepresented-genders-break-into-tech"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn-secondary btn btn-with-icon"
+                            className="btn-primary btn btn-with-icon"
                         >
                             <span>Donate</span>
                             <Icon name="arrow-right" className="btn__icon" />

@@ -162,6 +162,7 @@ const Programs_Page = () => {
                     NEED CLOUDFLARE WRANGLER
                 */}
                 <TabSection
+                    sectionType="cherry-launchpad"
                     items={launchpadTabs}
                     getHeading={(element) => element.subheading}
                     tabImage={(element) => element.image}
@@ -308,6 +309,7 @@ const Programs_Page = () => {
                 */}
 
                 <TabSection
+                    sectionType="cherry-careers"
                     items={careersTabs}
                     getHeading={(element) => element.subheading}
                     tabImage={(element) => element.image}

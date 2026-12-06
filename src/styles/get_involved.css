@@ -380,4 +380,8 @@ html {
         gap: 32px;
         align-self: stretch;
     }
+
+    .grow-n-fuel-content-block > .btn {
+        align-self: center;
+    }
 }

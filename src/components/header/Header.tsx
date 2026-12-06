@@ -100,7 +100,7 @@ function Header() {
                         href="https://www.linkedin.com/newsletters/cherryontech-newsletter-7164685602104225792"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-secondary btn btn-with-icon"
+                        className="btn-primary btn btn-with-icon"
                     >
                         <span>Get Fresh News</span>
                         <Icon name="arrow-right" className="btn__icon" />
@@ -171,7 +171,7 @@ function Header() {
                                 href="https://www.linkedin.com/newsletters/cherryontech-newsletter-7164685602104225792"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="btn-secondary btn btn-with-icon"
+                                className="btn-primary btn btn-with-icon"
                                 onClick={toggleMobileMenu}
                             >
                                 <span>Get Fresh News</span>
