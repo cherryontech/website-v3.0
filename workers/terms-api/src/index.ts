@@ -11,15 +11,72 @@ interface Env {
     CACHE_TTL_SECONDS?: string
 }
 
+// Paste each Airtable field ID once. Field IDs are unique per table, so the
+// three policy tables each have their own set even when the column names match.
+// The fields[] lists, filters, and sorts below read these values.
+type PolicyFieldIds = {
+    headingText: string // Heading Text
+    headingStyle: string // Heading Style
+    bodyCopy: string // Body Copy
+    published: string // Published
+    displayOrder: string // Display Order
+    lastUpdated: string // Last Updated
+}
+
+const policyFieldIdsByTable: Record<string, PolicyFieldIds> = {
+    'Terms and Conditions': {
+        headingText: 'fld9fpIFMawPZtio7',
+        headingStyle: 'fldDE8W704RV4j7H6',
+        bodyCopy: 'fldBqGSsDOy9j6RAD',
+        published: 'fldVtmXxap17T7Anj',
+        displayOrder: 'fldbh9tbC9WhlbI59',
+        lastUpdated: 'fld7riOJdbrHVZn3V',
+    },
+    'Privacy Policy': {
+        headingText: 'fld7WIvoy1iYO81jH',
+        headingStyle: 'fldBlrJQMVD4TYQCG',
+        bodyCopy: 'fldz7ZFbpFki8LAvd',
+        published: 'fldTaFKgWgNgIMjiT',
+        displayOrder: 'fld9YsgUo0IqaQr0J',
+        lastUpdated: 'fld58BBsZ2dQKE6Yv',
+    },
+    'Code of Conduct': {
+        headingText: 'fldu5YOCOomvnCu8q',
+        headingStyle: 'fldYuH242iHBssjrp',
+        bodyCopy: 'fldWgfYpF2oPHf3kW',
+        published: 'fldgjV3ucDRNhgM7C',
+        displayOrder: 'fldw7Iz8EnMXJkUPs',
+        lastUpdated: 'fldshRUGfphnj8zNe',
+    },
+}
+
+const volunteerFieldIds = {
+    fullName: 'fldoHOBvtvwnkXuh1', // Full name
+    photo: 'fldQ8Is3mQQo8dQti', // Photo
+    firstName: 'fldkCb78T8EvVU5hE', // First name
+    lastName: 'fldjfyfBYSk0bhiAs', // Last name
+} as const
+
+const sponsorFieldIds = {
+    sponsorName: 'fldGQIk3jCsKT3HYP', // Sponsor Name
+    logo: 'fldhw8cZs3m08W8u2', // Logo
+    activeStatus: 'fldCXntngKgAxAL1X', // Active Status
+    websiteLink: 'fldVQ4c314VzMAw2x', // Website Link
+    displayOrder: 'fldEALWm5u1kTeUOu', // Display Order
+} as const
+
+const programStatusFieldIds = {
+    programName: 'fldGQIk3jCsKT3HYP', // Program Name
+    cohortName: 'fldhw8cZs3m08W8u2', // Cohort Name
+    status: 'fldCXntngKgAxAL1X', // Status
+    appStartDate: 'fldLjtcSfEOrEePK3', // App Start Date
+    appEndDate: 'fldx7O7n3i2nbj6F4', // App End Date
+    cohortStartDate: 'fldmekk500J0Gx3B2', // Cohort Start Date
+    cohortEndDate: 'fldBfSEpmB2l3JobW', // Cohort End Date
+} as const
+
 interface AirtableRecord {
-    fields: {
-        'Heading Text'?: string
-        'Heading Style'?: string
-        'Body Copy'?: string
-        Published?: boolean
-        'Display Order'?: number
-        'Last Updated'?: string
-    }
+    fields: Record<string, string | number | boolean | undefined>
 }
 
 interface AirtableResponse {
@@ -29,10 +86,10 @@ interface AirtableResponse {
 
 interface AirtableVolunteerRecord {
     fields: {
-        'Full name'?: string
-        Photo?: Array<{ url?: string }>
-        'First name'?: string
-        'Last name'?: string
+        [volunteerFieldIds.fullName]?: string
+        [volunteerFieldIds.photo]?: Array<{ url?: string }>
+        [volunteerFieldIds.firstName]?: string
+        [volunteerFieldIds.lastName]?: string
     }
 }
 
@@ -43,33 +100,33 @@ interface AirtableVolunteersResponse {
 
 interface AirtableSponsorRecord {
     fields: {
-        'Sponsor Name'?: string
-        Logo?: Array<{ url?: string }>
-        'Active Status'?: string
-        'Website Link'?: string
-        'Display Order'?: number
+        [sponsorFieldIds.sponsorName]?: string
+        [sponsorFieldIds.logo]?: Array<{ url?: string }>
+        [sponsorFieldIds.activeStatus]?: string
+        [sponsorFieldIds.websiteLink]?: string
+        [sponsorFieldIds.displayOrder]?: number
     }
-}
-
-interface AirtableSponsorsResponse {
-    records?: AirtableSponsorRecord[]
-    offset?: string
 }
 
 interface AirtableProgramStatusRecord {
     fields: {
-        'Program Name'?: string
-        'Cohort Name'?: string
-        Status?: string
-        'App Start Date'?: string
-        'App End Date'?: string
-        'Cohort Start Date'?: string
-        'Cohort End Date'?: string
+        [programStatusFieldIds.programName]?: string
+        [programStatusFieldIds.cohortName]?: string
+        [programStatusFieldIds.status]?: string
+        [programStatusFieldIds.appStartDate]?: string
+        [programStatusFieldIds.appEndDate]?: string
+        [programStatusFieldIds.cohortStartDate]?: string
+        [programStatusFieldIds.cohortEndDate]?: string
     }
 }
 
 interface AirtableProgramStatusResponse {
     records?: AirtableProgramStatusRecord[]
+    offset?: string
+}
+
+interface AirtableSponsorsResponse {
+    records?: AirtableSponsorRecord[]
     offset?: string
 }
 
@@ -86,35 +143,13 @@ const policyEndpoints: Record<string, string> = {
     '/api/v1/policies/code-of-conduct': 'Code of Conduct',
 }
 const volunteersEndpointPath = '/api/v1/volunteers'
-const fields = [
-    'Heading Text',
-    'Heading Style',
-    'Body Copy',
-    'Published',
-    'Display Order',
-    'Last Updated',
-]
-const volunteerFields = ['Full name', 'Photo', 'First name', 'Last name']
+const volunteerFields = Object.values(volunteerFieldIds)
 
 const sponsorsEndpointPath = '/api/v1/sponsors'
-const sponsorFields = [
-    'Sponsor Name',
-    'Logo',
-    'Active Status',
-    'Website Link',
-    'Display Order',
-]
+const sponsorFields = Object.values(sponsorFieldIds)
 
 const programStatusEndpointPath = '/api/v1/program-status'
-const programStatusFields = [
-    'Program Name',
-    'Cohort Name',
-    'Status',
-    'App Start Date',
-    'App End Date',
-    'Cohort Start Date',
-    'Cohort End Date',
-]
+const programStatusFields = Object.values(programStatusFieldIds)
 
 const jsonHeaders = {
     'Content-Type': 'application/json; charset=utf-8',
@@ -141,6 +176,11 @@ async function fetchPublishedRecords(
     env: Env,
     tableName: string
 ): Promise<AirtableRecord[]> {
+    const tableFieldIds = policyFieldIdsByTable[tableName]
+    if (!tableFieldIds) {
+        throw new Error(`No field IDs configured for ${tableName}`)
+    }
+
     let offset: string | undefined
     const records: AirtableRecord[] = []
 
@@ -148,11 +188,17 @@ async function fetchPublishedRecords(
         const url = new URL(
             `https://api.airtable.com/v0/${env.AIRTABLE_POLICIES_BASE_ID}/${encodeURIComponent(tableName)}`
         )
-        url.searchParams.set('filterByFormula', '{Published}=TRUE()')
+        url.searchParams.set('returnFieldsByFieldId', 'true')
+        url.searchParams.set(
+            'filterByFormula',
+            `{${tableFieldIds.published}}=TRUE()`
+        )
         url.searchParams.set('pageSize', '100')
-        url.searchParams.set('sort[0][field]', 'Display Order')
+        url.searchParams.set('sort[0][field]', tableFieldIds.displayOrder)
         url.searchParams.set('sort[0][direction]', 'asc')
-        for (const field of fields) url.searchParams.append('fields[]', field)
+        for (const field of Object.values(tableFieldIds)) {
+            url.searchParams.append('fields[]', field)
+        }
         if (offset) url.searchParams.set('offset', offset)
 
         const response = await fetch(url, {
@@ -172,7 +218,9 @@ async function fetchPublishedRecords(
         offset = data.offset
     } while (offset)
 
-    return records.filter((record) => record.fields.Published === true)
+    return records.filter(
+        (record) => record.fields[tableFieldIds.published] === true
+    )
 }
 
 async function fetchVolunteerRecords(
@@ -189,6 +237,7 @@ async function fetchVolunteerRecords(
         const url = new URL(
             `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(tableName)}`
         )
+        url.searchParams.set('returnFieldsByFieldId', 'true')
         url.searchParams.set('pageSize', '100')
         for (const field of volunteerFields)
             url.searchParams.append('fields[]', field)
@@ -215,10 +264,10 @@ async function fetchVolunteerRecords(
 
 function toVolunteersPayload(records: AirtableVolunteerRecord[]) {
     return records.map(({ fields: recordFields }) => ({
-        fullName: recordFields['Full name'] ?? '',
-        photo: recordFields.Photo?.[0]?.url ?? '',
-        firstName: recordFields['First name'] ?? '',
-        lastName: recordFields['Last name'] ?? '',
+        fullName: recordFields[volunteerFieldIds.fullName] ?? '',
+        photo: recordFields[volunteerFieldIds.photo]?.[0]?.url ?? '',
+        firstName: recordFields[volunteerFieldIds.firstName] ?? '',
+        lastName: recordFields[volunteerFieldIds.lastName] ?? '',
     }))
 }
 
@@ -234,6 +283,7 @@ async function fetchSponsorRecords(env: Env): Promise<AirtableSponsorRecord[]> {
         const url = new URL(
             `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(tableName)}`
         )
+        url.searchParams.set('returnFieldsByFieldId', 'true')
         url.searchParams.set('pageSize', '100')
         for (const field of sponsorFields)
             url.searchParams.append('fields[]', field)
@@ -274,8 +324,9 @@ function formatAirtableDate(value?: string) {
 function formatDateRange(start?: string, end?: string) {
     const formattedStart = formatAirtableDate(start)
     const formattedEnd = formatAirtableDate(end)
-    if (formattedStart && formattedEnd)
+    if (formattedStart && formattedEnd) {
         return `${formattedStart} – ${formattedEnd}`
+    }
     return formattedStart || formattedEnd
 }
 
@@ -293,6 +344,7 @@ async function fetchProgramStatusRecords(
         const url = new URL(
             `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(tableName)}`
         )
+        url.searchParams.set('returnFieldsByFieldId', 'true')
         url.searchParams.set('pageSize', '100')
         for (const field of programStatusFields)
             url.searchParams.append('fields[]', field)
@@ -319,20 +371,21 @@ async function fetchProgramStatusRecords(
 
 function toProgramStatusPayload(records: AirtableProgramStatusRecord[]) {
     return records.map(({ fields: recordFields }) => ({
-        programName: recordFields['Program Name'] ?? '',
-        cohortName: recordFields['Cohort Name'] ?? '',
-        status: recordFields.Status ?? '',
-        appStartDate: recordFields['App Start Date'] ?? '',
-        appEndDate: recordFields['App End Date'] ?? '',
-        cohortStartDate: recordFields['Cohort Start Date'] ?? '',
-        cohortEndDate: recordFields['Cohort End Date'] ?? '',
+        programName: recordFields[programStatusFieldIds.programName] ?? '',
+        cohortName: recordFields[programStatusFieldIds.cohortName] ?? '',
+        status: recordFields[programStatusFieldIds.status] ?? '',
+        appStartDate: recordFields[programStatusFieldIds.appStartDate] ?? '',
+        appEndDate: recordFields[programStatusFieldIds.appEndDate] ?? '',
+        cohortStartDate:
+            recordFields[programStatusFieldIds.cohortStartDate] ?? '',
+        cohortEndDate: recordFields[programStatusFieldIds.cohortEndDate] ?? '',
         formattedCohortDates: formatDateRange(
-            recordFields['Cohort Start Date'],
-            recordFields['Cohort End Date']
+            recordFields[programStatusFieldIds.cohortStartDate],
+            recordFields[programStatusFieldIds.cohortEndDate]
         ),
         formattedAppWindow: formatDateRange(
-            recordFields['App Start Date'],
-            recordFields['App End Date']
+            recordFields[programStatusFieldIds.appStartDate],
+            recordFields[programStatusFieldIds.appEndDate]
         ),
     }))
 }
@@ -340,36 +393,61 @@ function toProgramStatusPayload(records: AirtableProgramStatusRecord[]) {
 function toSponsorsPayload(records: AirtableSponsorRecord[]) {
     return records
         .map(({ fields: recordFields }) => ({
-            sponsorName: recordFields['Sponsor Name'] ?? '',
-            logo: recordFields.Logo?.[0]?.url ?? '',
-            activeStatus: recordFields['Active Status'] ?? '',
-            websiteLink: recordFields['Website Link'] ?? '',
-            displayOrder: recordFields['Display Order'] ?? 0,
+            sponsorName: recordFields[sponsorFieldIds.sponsorName] ?? '',
+            logo: recordFields[sponsorFieldIds.logo]?.[0]?.url ?? '',
+            activeStatus: recordFields[sponsorFieldIds.activeStatus] ?? '',
+            websiteLink: recordFields[sponsorFieldIds.websiteLink] ?? '',
+            displayOrder: recordFields[sponsorFieldIds.displayOrder] ?? 0,
         }))
         .sort((left, right) => left.displayOrder - right.displayOrder)
 }
 
-function toPolicyPayload(records: AirtableRecord[]) {
+function readPolicyString(
+    recordFields: AirtableRecord['fields'],
+    fieldId: string
+) {
+    const value = recordFields[fieldId]
+    return typeof value === 'string' ? value : undefined
+}
+
+function readPolicyNumber(
+    recordFields: AirtableRecord['fields'],
+    fieldId: string
+) {
+    const value = recordFields[fieldId]
+    return typeof value === 'number' ? value : 0
+}
+
+function toPolicyPayload(records: AirtableRecord[], fieldIds: PolicyFieldIds) {
     let lastUpdated: string | null = null
     const sections: TermsSection[] = []
 
     for (const record of records) {
         const { fields: recordFields } = record
-        const heading = recordFields['Heading Text']?.trim()
+        const heading = readPolicyString(
+            recordFields,
+            fieldIds.headingText
+        )?.trim()
 
         if (heading?.toLowerCase() === 'last updated') {
-            lastUpdated = recordFields['Last Updated'] ?? null
+            lastUpdated =
+                readPolicyString(recordFields, fieldIds.lastUpdated) ?? null
             continue
         }
 
-        const body = recordFields['Body Copy']?.trim() ?? ''
+        const body =
+            readPolicyString(recordFields, fieldIds.bodyCopy)?.trim() ?? ''
         if (!body) continue
 
         sections.push({
             heading: heading || undefined,
-            headingLevel: recordFields['Heading Style'] === 'Heading 2' ? 3 : 2,
+            headingLevel:
+                readPolicyString(recordFields, fieldIds.headingStyle) ===
+                'Heading 2'
+                    ? 3
+                    : 2,
             body,
-            displayOrder: recordFields['Display Order'] ?? 0,
+            displayOrder: readPolicyNumber(recordFields, fieldIds.displayOrder),
         })
     }
 
@@ -455,15 +533,19 @@ export default {
                 env.AIRTABLE_TABLE_NAME
                     ? env.AIRTABLE_TABLE_NAME
                     : policyTableName
+            const policyFieldIds = policyTable
+                ? policyFieldIdsByTable[policyTable]
+                : undefined
             const payload = isProgramStatusEndpoint
                 ? toProgramStatusPayload(await fetchProgramStatusRecords(env))
                 : isSponsorsEndpoint
                   ? toSponsorsPayload(await fetchSponsorRecords(env))
                   : isVolunteersEndpoint
                     ? toVolunteersPayload(await fetchVolunteerRecords(env))
-                    : policyTable
+                    : policyTable && policyFieldIds
                       ? toPolicyPayload(
-                            await fetchPublishedRecords(env, policyTable)
+                            await fetchPublishedRecords(env, policyTable),
+                            policyFieldIds
                         )
                       : null
             if (!payload) {

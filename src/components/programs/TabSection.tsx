@@ -1,27 +1,11 @@
 import '../../styles/tab_section.css'
+import { systemMessages } from '../../util/systemMessages'
 import type { SvgComponent } from 'astro/types'
-import { Fragment, useState, useEffect, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import Icon from '../Icon'
 import { assetSrc } from '../../util/assetSrc'
 
-type DropdownListProps<T> = {
-    items: T[]
-    getHeading: (item: T) => ReactNode
-    renderContent: (item: T) => ReactNode
-    getKey?: (item: T, index: number) => string | number
-    tabImage?: (item: T) => (SvgComponent & ImageMetadata) | undefined
-    sectionType: string
-}
-
-const systemMessages = {
-    loading_msg_branded: 'Cherry-picking the goods...🍒',
-    global_err_fetch_failed: {
-        headline: 'Temporarily unavailable.',
-        uiCopy: 'Unable to fetch {content_type} right now.',
-    },
-}
-
-interface ProgramStatusResponse {
+interface ProgramStatusData {
     programName: string
     cohortName: string
     status: string
@@ -33,65 +17,97 @@ interface ProgramStatusResponse {
     formattedAppWindow: string
 }
 
+type TabSectionProps<T> = {
+    programStatusData: ProgramStatusData | null
+    getHeading: (item: T) => ReactNode
+    items: T[]
+    error?: string | null
+}
+
+const newsletterHref =
+    'https://www.linkedin.com/newsletters/cherryontech-newsletter-7164685602104225792/'
+
+const googleFormHref =
+    'https://docs.google.com/forms/d/e/1FAIpQLSecu_QLirIwBQQT1abV-dBkTXYMXeBTCqtfujrujDVKM5WAXw/viewform'
+
+function applicationYear(value?: Date | string) {
+    if (!value) return ''
+    if (typeof value === 'string') {
+        return value.match(/^(\d{4})/)?.[1] ?? ''
+    }
+    return Number.isNaN(value.getTime()) ? '' : String(value.getUTCFullYear())
+}
+
+const tabSectionMessages = {
+    launchpad: {
+        closed: {
+            body: 'Our cohorts typically run once a year in the Fall. Sign up for the Cherry On Tech newsletter to get notified as soon as new cohort dates and application windows are announced!',
+            schedule: 'August - December',
+            window: 'Announced via our newsletter',
+            buttonLabel: 'Subscribe for Updates',
+            buttonHref: newsletterHref,
+        },
+        open: {
+            subtitleDate: 'Fall',
+            body: 'Take the first step towards an exciting career in tech. Applications are live for a limited time!',
+            buttonLabel: 'Join Cherry Launchpad',
+            buttonHref: googleFormHref,
+        },
+    },
+    careers: {
+        closed: {
+            body: 'Our cohorts typically run once a year in the Spring. Sign up for the Cherry On Tech newsletter to get notified as soon as new cohort dates and application windows are announced!',
+            schedule: 'January - February',
+            window: 'Announced via our newsletter',
+            buttonLabel: 'Subscribe for Updates',
+            buttonHref: newsletterHref,
+        },
+        open: {
+            subtitleDate: 'Spring',
+            body: 'Take the first step towards an exciting career in tech. Applications are live for a limited time!',
+            buttonLabel: 'Join Cherry Careers',
+            buttonHref: googleFormHref,
+        },
+    },
+}
+
 function TabSection<T>({
-    sectionType,
+    programStatusData,
     items,
     getHeading,
-    renderContent,
-    getKey,
-    tabImage,
-}: DropdownListProps<T>) {
-    const [activeTab, setActiveTab] = useState(items[0].subheading) //items[0].subheading
+    error,
+}: TabSectionProps<T>) {
+    const [activeTab, setActiveTab] = useState(items[0].subheading)
     const activeContent =
         items.find((t) => t.subheading === activeTab) ?? items[0]
-
-    const [records, setRecords] = useState<ProgramStatusResponse[] | null>(null)
-    const [error, setError] = useState<string | null>(null)
-
-    useEffect(() => {
-        const apiUrl = import.meta.env.PUBLIC_CONTENT_API_URL?.replace(
-            /\/$/,
-            ''
-        )
-        if (!apiUrl) {
-            setError(
-                systemMessages.global_err_fetch_failed.uiCopy.replace(
-                    '{content_type}',
-                    'program status records'
-                )
-            )
-            return
-        }
-
-        const controller = new AbortController()
-
-        fetch(`${apiUrl}/api/v1/program-status`, {
-            signal: controller.signal,
-        })
-            .then((response) => {
-                if (!response.ok) throw new Error('Request failed')
-                console.log('response.json()')
-                console.log(response.json())
-                return response.json() as Promise<ProgramStatusResponse[]>
-            })
-            .then(setRecords)
-            .catch((fetchError: unknown) => {
-                if (
-                    fetchError instanceof DOMException &&
-                    fetchError.name === 'AbortError'
-                ) {
-                    return
-                }
-                setError(
-                    systemMessages.global_err_fetch_failed.uiCopy.replace(
-                        '{content_type}',
-                        'program status records'
-                    )
-                )
-            })
-
-        return () => controller.abort()
-    }, [])
+    const programMessages =
+        programStatusData?.programName === 'Cherry Launchpad'
+            ? tabSectionMessages.launchpad
+            : tabSectionMessages.careers
+    const applicationsOpen = programStatusData?.status === 'Open'
+    const statusMessages = applicationsOpen
+        ? programMessages.open
+        : programMessages.closed
+    const cohortButton = programStatusData
+        ? {
+              label: statusMessages.buttonLabel,
+              href: statusMessages.buttonHref,
+          }
+        : error
+          ? {
+                label: tabSectionMessages.launchpad.closed.buttonLabel,
+                href: newsletterHref,
+            }
+          : null
+    const buttonOpensNewTab = cohortButton?.href.startsWith('http') ?? false
+    const openCohortLabel = [
+        programMessages.open.subtitleDate,
+        applicationYear(
+            programStatusData?.appStartDate || programStatusData?.appEndDate
+        ),
+    ]
+        .filter(Boolean)
+        .join(' ')
 
     return (
         <>
@@ -100,26 +116,109 @@ function TabSection<T>({
                     <div className="program-layout">
                         <div className="program-left">
                             <div className="cohort-status">
-                                <h2>Next Cohort Status</h2>
-                                <p className="cohort-status-subtitle font-bold">
-                                    Status Subtitle
-                                </p>
-                                <p>
-                                    Our cohorts typically run once a year in the
-                                    Fall. Sign up for the Cherry On Tech
-                                    newsletter to get notified as soon as new
-                                    cohort dates and application windows are
-                                    announced!
-                                </p>
+                                {!programStatusData && !error ? (
+                                    <p>{systemMessages.loading_msg_branded}</p>
+                                ) : (
+                                    <>
+                                        <h2>Next Cohort Status</h2>
+                                        {error ? (
+                                            <div role="alert">
+                                                <p className="cohort-status-subtitle font-bold">
+                                                    {
+                                                        systemMessages
+                                                            .global_err_fetch_failed
+                                                            .headline
+                                                    }
+                                                </p>
+                                                <p>{error}</p>
+                                            </div>
+                                        ) : applicationsOpen ? (
+                                            <>
+                                                <p className="cohort-status-subtitle font-bold">
+                                                    {openCohortLabel} Cohort
+                                                    Applications Open
+                                                </p>
+                                                <p>
+                                                    {programMessages.open.body}
+                                                </p>
+                                                <ul>
+                                                    <li>
+                                                        <div className="font-bold">
+                                                            Application:{' '}
+                                                        </div>{' '}
+                                                        {
+                                                            programStatusData?.formattedAppWindow
+                                                        }
+                                                    </li>
+                                                    <li>
+                                                        <div className="font-bold">
+                                                            Cohort Dates:{' '}
+                                                        </div>{' '}
+                                                        {
+                                                            programStatusData?.formattedCohortDates
+                                                        }
+                                                    </li>
+                                                </ul>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <p className="cohort-status-subtitle font-bold">
+                                                    Applications Currently
+                                                    Closed
+                                                </p>
+                                                <p>
+                                                    {
+                                                        programMessages.closed
+                                                            .body
+                                                    }
+                                                </p>
+                                                <ul>
+                                                    <li>
+                                                        <div className="font-bold">
+                                                            Typical Schedule:
+                                                        </div>{' '}
+                                                        {
+                                                            programMessages
+                                                                .closed.schedule
+                                                        }
+                                                    </li>
+                                                    <li>
+                                                        <div className="font-bold">
+                                                            Next Window:{' '}
+                                                        </div>{' '}
+                                                        {
+                                                            programMessages
+                                                                .closed.window
+                                                        }
+                                                    </li>
+                                                </ul>
+                                            </>
+                                        )}
+                                    </>
+                                )}
                             </div>
-                            <a
-                                href="https://www.linkedin.com/newsletters/cherryontech-newsletter-7164685602104225792/"
-                                className="btn btn-stroke"
-                                target="_blank"
-                            >
-                                Subscribe for Updates
-                                <Icon name="arrow-right" />
-                            </a>
+                            {cohortButton && (
+                                <a
+                                    href={cohortButton.href}
+                                    className="btn btn-stroke"
+                                    target={
+                                        buttonOpensNewTab ? '_blank' : undefined
+                                    }
+                                    rel={
+                                        buttonOpensNewTab
+                                            ? 'noopener noreferrer'
+                                            : undefined
+                                    }
+                                >
+                                    {cohortButton.label}
+                                    {buttonOpensNewTab && (
+                                        <span className="sr-only">
+                                            (opens in a new tab)
+                                        </span>
+                                    )}
+                                    <Icon name="arrow-right" />
+                                </a>
+                            )}
 
                             <nav
                                 className="program-tabs-nav"
