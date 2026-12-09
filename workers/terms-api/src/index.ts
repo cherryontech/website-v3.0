@@ -525,7 +525,20 @@ export default {
             method: 'GET',
         })
         const cached = await cache.match(cacheKey)
-        if (cached) return cached
+        if (cached) {
+            const sponsorCacheControl =
+                cached.headers.get('Cache-Control') ?? ''
+            // Sponsor logo URLs expire about two hours after Airtable creates
+            // them. Entries saved with only max-age keep serving those URLs
+            // for a day or a week, so replace them on the next request.
+            if (
+                !isSponsorsEndpoint ||
+                sponsorCacheControl.includes('s-maxage=3600')
+            ) {
+                return cached
+            }
+            await cache.delete(cacheKey)
+        }
 
         try {
             const policyTable =
@@ -557,6 +570,12 @@ export default {
             }
             const responseCacheTtl = isSponsorsEndpoint ? 3600 : cacheTtlSeconds
             const response = jsonResponse(payload, 200, true, responseCacheTtl)
+            if (isSponsorsEndpoint) {
+                response.headers.set(
+                    'Cache-Control',
+                    'public, max-age=3600, s-maxage=3600'
+                )
+            }
             await cache.put(cacheKey, response.clone())
             return response
         } catch {
