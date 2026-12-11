@@ -1,104 +1,89 @@
 import '../../styles/programs.css'
+import '../../styles/tab_section.css'
+import { useState, useEffect } from 'react'
+
 import bluePathHero from '../../assets/programs/01_programs_hero.svg'
 import squadChat from '../../assets/programs/06_programs_squads.svg'
 import Icon from '../Icon'
 import DropdownList from './DropdownList'
+import TabSection from './TabSection'
 
-type CopyBlock =
-    | {
-          type: 'paragraph'
-          text: string
-      }
-    | {
-          type: 'list'
-          items: { [opening: string]: string }[]
-      }
+import {
+    launchpadTabs,
+    careersTabs,
+    cherrySquadContent,
+} from './data/program_tab_data.ts'
 
-type SquadContent = {
-    subheading: string
-    detailed_copy: CopyBlock[]
+interface ProgramStatusResponse {
+    programName: string
+    cohortName: string
+    status: string
+    appStartDate: Date
+    appEndDate: Date
+    cohortStartDate: Date
+    cohortEndDate: Date
+    formattedCohortDates: string
+    formattedAppWindow: string
 }
 
-const cherrySquadContent: SquadContent[] = [
-    {
-        subheading: 'Program Purpose',
-        detailed_copy: [
-            {
-                type: 'paragraph',
-                text: 'A community-driven space built to provide continuous, flexible project experience. Cherry Squads exists to give emerging tech talent a collaborative sandbox to maintain momentum, refine cross-functional skills, and build live software at their own pace.',
-            },
-        ],
+const systemMessages = {
+    loading_msg_branded: 'Cherry-picking the goods...🍒',
+    global_err_fetch_failed: {
+        headline: 'Temporarily unavailable.',
+        uiCopy: 'Unable to fetch {content_type} right now.',
     },
-    {
-        subheading: 'Reasons to Join',
-        detailed_copy: [
-            {
-                type: 'list',
-                items: [
-                    {
-                        opening: 'Stay Connected & Keep Building: ',
-                        details:
-                            'Remain active in an encouraging, peer-led tech network where you can keep your skills sharp and stay accountable between roles.',
-                    },
-                    {
-                        opening: 'Flexible Career Momentum: ',
-                        details:
-                            'Gain practical skills and project leadership on a schedule that fits your bandwidth between roles or alongside other work/study commitments.',
-                    },
-                    {
-                        opening: 'Cross-Functional Teamwork: ',
-                        details:
-                            'Collaborate directly with developers, product managers, and UX designers/writers in a real agile environment—turning networking into active co-creation.',
-                    },
-                    {
-                        opening: 'Expand Your Portfolio: ',
-                        details:
-                            'Pitch your own project idea to find collaborators within the community. Turn community collaboration into tangible proof of your skills by shipping production-ready applications that strengthen your portfolio and resume.',
-                    },
-                ],
-            },
-        ],
-    },
-    {
-        subheading: 'Who It’s For',
-        detailed_copy: [
-            {
-                type: 'paragraph',
-                text: 'Designed for developers, product managers, and UX designers/writers looking for an active, collaborative network to build with. While Cherry Launchpad graduates receive priority placement because of their shared baseline, Squads is open to anyone looking for a supportive tech community. Applications outside of Launchpad are warmly welcomed onto our waitlist, with new members placed as spots open throughout the year.',
-            },
-        ],
-    },
-    {
-        subheading: 'How It Works',
-        detailed_copy: [
-            {
-                type: 'list',
-                items: [
-                    {
-                        opening: 'Step 1 – Match: ',
-                        details:
-                            'Step into our community space, browse open projects, and find a squad that aligns with your product goals.',
-                    },
-                    {
-                        opening: 'Step 2 – Build: ',
-                        details:
-                            'Sync with your cross-functional team to collaborate, manage a backlog, and solve real-world problems.',
-                    },
-                    {
-                        opening: 'Step 3 – Ship: ',
-                        details:
-                            'Deploy live projects to production, adding verifiable, collaborative team experience to your resume.',
-                    },
-                ],
-            },
-        ],
-    },
-]
+}
 
 const Programs_Page = () => {
+    const [records, setRecords] = useState<ProgramStatusResponse[] | null>(null)
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => {
+        const apiUrl = import.meta.env.PUBLIC_CONTENT_API_URL?.replace(
+            /\/$/,
+            ''
+        )
+        if (!apiUrl) {
+            setError(
+                systemMessages.global_err_fetch_failed.uiCopy.replace(
+                    '{content_type}',
+                    'program status records'
+                )
+            )
+            return
+        }
+
+        const controller = new AbortController()
+
+        fetch(`${apiUrl}/api/v1/program-status`, {
+            signal: controller.signal,
+        })
+            .then((response) => {
+                if (!response.ok) throw new Error('Request failed')
+                return response.json() as Promise<ProgramStatusResponse[]>
+            })
+            .then(setRecords)
+            .catch((fetchError: unknown) => {
+                if (
+                    fetchError instanceof DOMException &&
+                    fetchError.name === 'AbortError'
+                ) {
+                    return
+                }
+                setError(
+                    systemMessages.global_err_fetch_failed.uiCopy.replace(
+                        '{content_type}',
+                        'program status records'
+                    )
+                )
+            })
+
+        return () => controller.abort()
+    }, [])
+
     return (
         <>
-            <section className="hero section-pink">
+            <section className="hero section-pink" aria-labelledby="hero-title">
                 <div className="hero_container hero_grid">
                     <div className="hero_copy">
                         <h1 id="hero-title">
@@ -138,11 +123,83 @@ const Programs_Page = () => {
                 </div>
             </section>
 
-            <section className="section-white">
-                <div>[...2nd section go here...]</div>
+            <section
+                className="section-white program-section"
+                aria-labelledby="cherry-launchpad__title"
+                id="cherry-launchpad"
+            >
+                {/* Mobile version must use the DropdownList component*/}
+                <h2 className="cherry-launchpad__title display-2">
+                    Cherry Launchpad
+                </h2>
+                <TabSection
+                    programStatusData={
+                        records &&
+                        records?.filter(
+                            (record) =>
+                                record.programName === 'Cherry Launchpad'
+                        )[0]
+                    }
+                    error={error}
+                    items={launchpadTabs}
+                    getHeading={(element) => element.subheading}
+                />
+                <div className="cherry-squad__body">
+                    <div className="cherry-squad__content mobile-dropdown-container">
+                        <DropdownList
+                            items={launchpadTabs}
+
+                            classNames={{
+                                block: 'cs-content-block',
+                                heading: 'cs-heading',
+                                copy: 'cs-copy',
+                            }}
+
+                            getHeading={(element) => element.subheading}
+                            tabImage={(element) => element.image}
+                            renderContent={(element) => (
+                                <>
+                                    {element.detailed_copy.map(
+                                        (block, index) => (
+                                            <div key={index}>
+                                                {block.type === 'paragraph' ? (
+                                                    <p>{block.text}</p>
+                                                ) : (
+                                                    <ul>
+                                                        {block.items.map(
+                                                            (
+                                                                bulletpoint,
+                                                                i
+                                                            ) => (
+                                                                <li key={i}>
+                                                                    <b>
+                                                                        {
+                                                                            bulletpoint.opening
+                                                                        }
+                                                                    </b>
+                                                                    {
+                                                                        bulletpoint.details
+                                                                    }
+                                                                </li>
+                                                            )
+                                                        )}
+                                                    </ul>
+                                                )}
+                                            </div>
+                                        )
+                                    )}
+                                </>
+                            )}
+                        />
+                    </div>
+                </div>
             </section>
 
-            <section id="cherry-squads" className="cherry-squads section-pink">
+            <section
+                id="cherry-squads"
+                aria-labelledby="cherry-squads__title"
+                className="cherry-squads section-pink"
+            >
                 <h2 className="cherry-squads__title display-2">
                     Cherry Squads
                 </h2>
@@ -220,8 +277,77 @@ const Programs_Page = () => {
                 </div>
             </section>
 
-            <section className="section-white">
-                <div>[...4th section go here...]</div>
+            <section
+                className="section-white program-section"
+                aria-labelledby="cherry-careers__title"
+                id="cherry-careers"
+            >
+                {/* Desktop and mobile */}
+                <h2 className="cherry-careers__title display-2">
+                    Cherry Careers
+                </h2>
+
+                <TabSection
+                    programStatusData={
+                        records &&
+                        records?.filter(
+                            (record) => record.programName === 'Cherry Careers'
+                        )[0]
+                    }
+                    error={error}
+                    items={careersTabs}
+                    getHeading={(element) => element.subheading}
+                />
+
+                <div className="cherry-squad__body">
+                    <div className="cherry-squad__content mobile-dropdown-container">
+                        <DropdownList
+                            items={careersTabs}
+
+                            classNames={{
+                                block: 'cs-content-block',
+                                heading: 'cs-heading',
+                                copy: 'cs-copy',
+                            }}
+
+                            getHeading={(element) => element.subheading}
+                            tabImage={(element) => element.image}
+                            renderContent={(element) => (
+                                <>
+                                    {element.detailed_copy.map(
+                                        (block, index) => (
+                                            <div key={index}>
+                                                {block.type === 'paragraph' ? (
+                                                    <p>{block.text}</p>
+                                                ) : (
+                                                    <ul>
+                                                        {block.items.map(
+                                                            (
+                                                                bulletpoint,
+                                                                i
+                                                            ) => (
+                                                                <li key={i}>
+                                                                    <b>
+                                                                        {
+                                                                            bulletpoint.opening
+                                                                        }
+                                                                    </b>
+                                                                    {
+                                                                        bulletpoint.details
+                                                                    }
+                                                                </li>
+                                                            )
+                                                        )}
+                                                    </ul>
+                                                )}
+                                            </div>
+                                        )
+                                    )}
+                                </>
+                            )}
+                        />
+                    </div>
+                </div>
             </section>
 
             <section className="section-still-have-qs section-pink">

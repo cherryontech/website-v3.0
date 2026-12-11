@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { systemMessages } from '../../util/systemMessages'
 import ReactMarkdown from 'react-markdown'
 import conductIllustration from '../../assets/policies/conduct.svg'
 import '../../styles/policies.css'
@@ -13,14 +14,6 @@ interface PolicySection {
 interface PolicyResponse {
     lastUpdated: string | null
     sections: PolicySection[]
-}
-
-const systemMessages = {
-    loading_msg_branded: 'Cherry-picking the goods...🍒',
-    global_err_fetch_failed: {
-        headline: 'Temporarily unavailable.',
-        uiCopy: 'Unable to fetch {content_type} right now.',
-    },
 }
 
 const formatDate = (date: string) => {

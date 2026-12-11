@@ -1,12 +1,14 @@
+import type { SvgComponent } from 'astro/types'
 import { Fragment, useState, type ReactNode } from 'react'
 import DropdownIcon from './DropdownIcon'
+import { assetSrc } from '../../util/assetSrc'
 
 type DropdownListProps<T> = {
     items: T[]
     getHeading: (item: T) => ReactNode
     renderContent: (item: T) => ReactNode
     getKey?: (item: T, index: number) => string | number
-
+    tabImage?: (item: T) => (SvgComponent & ImageMetadata) | undefined
     classNames: {
         block: string
         heading: string
@@ -19,6 +21,7 @@ export default function DropdownList<T>({
     getHeading,
     renderContent,
     getKey,
+    tabImage,
     classNames,
 }: DropdownListProps<T>) {
     const [expandedBlocks, setExpandedBlocks] = useState<(string | number)[]>(
@@ -53,21 +56,33 @@ export default function DropdownList<T>({
                                     aria-controls={dropdownBlockId}
                                     aria-label={
                                         isExpanded
-                                            ? `Collapse ${getHeading(item)} section`
-                                            : `Expand ${getHeading(item)} section`
+                                            ? 'Collapse section'
+                                            : 'Expand section'
                                     }
                                 >
                                     <DropdownIcon />
                                 </button>
                             </div>
 
-                            <div
-                                id={dropdownBlockId}
-                                className={classNames.copy}
-                                hidden={!isExpanded}
-                            >
-                                {renderContent(item)}
-                            </div>
+                            {isExpanded && (
+                                <div
+                                    id={dropdownBlockId}
+                                    className={classNames.copy}
+                                >
+                                    {tabImage && (
+                                        <>
+                                            <br />
+                                            <img
+                                                src={assetSrc(tabImage(item))}
+                                                alt=""
+                                            />
+                                            <br />
+                                        </>
+                                    )}
+
+                                    {renderContent(item)}
+                                </div>
+                            )}
                         </div>
 
                         {!isLastBlock && <hr />}
