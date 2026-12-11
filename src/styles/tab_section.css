@@ -34,7 +34,7 @@
     list-style: disc;
 }
 
-.cohort-status ul li {
+.cohort-status .list-item-container {
     display: flex;
     gap: 5px;
 }

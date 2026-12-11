@@ -142,21 +142,28 @@ function TabSection<T>({
                                                     {programMessages.open.body}
                                                 </p>
                                                 <ul>
+                                                    {' '}
+                                                    {/* Change this */}
                                                     <li>
-                                                        <div className="font-bold">
-                                                            Application:{' '}
-                                                        </div>{' '}
-                                                        {
-                                                            programStatusData?.formattedAppWindow
-                                                        }
+                                                        <div className="list-item-container">
+                                                            <div className="font-bold">
+                                                                Application:{' '}
+                                                            </div>{' '}
+                                                            {
+                                                                programStatusData?.formattedAppWindow
+                                                            }
+                                                        </div>
                                                     </li>
                                                     <li>
-                                                        <div className="font-bold">
-                                                            Cohort Dates:{' '}
-                                                        </div>{' '}
-                                                        {
-                                                            programStatusData?.formattedCohortDates
-                                                        }
+                                                        <div className="list-item-container">
+                                                            <div className="font-bold">
+                                                                Cohort
+                                                                Dates:{' '}
+                                                            </div>{' '}
+                                                            {
+                                                                programStatusData?.formattedCohortDates
+                                                            }
+                                                        </div>
                                                     </li>
                                                 </ul>
                                             </>
@@ -173,23 +180,33 @@ function TabSection<T>({
                                                     }
                                                 </p>
                                                 <ul>
+                                                    {' '}
+                                                    {/* Change this */}
                                                     <li>
-                                                        <div className="font-bold">
-                                                            Typical Schedule:
-                                                        </div>{' '}
-                                                        {
-                                                            programMessages
-                                                                .closed.schedule
-                                                        }
+                                                        <div className="list-item-container">
+                                                            <div className="font-bold">
+                                                                Typical
+                                                                Schedule:
+                                                            </div>{' '}
+                                                            {
+                                                                programMessages
+                                                                    .closed
+                                                                    .schedule
+                                                            }
+                                                        </div>
                                                     </li>
                                                     <li>
-                                                        <div className="font-bold">
-                                                            Next Window:{' '}
-                                                        </div>{' '}
-                                                        {
-                                                            programMessages
-                                                                .closed.window
-                                                        }
+                                                        <div className="list-item-container">
+                                                            <div className="font-bold">
+                                                                Next
+                                                                Window:{' '}
+                                                            </div>{' '}
+                                                            {
+                                                                programMessages
+                                                                    .closed
+                                                                    .window
+                                                            }
+                                                        </div>
                                                     </li>
                                                 </ul>
                                             </>
