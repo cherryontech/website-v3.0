@@ -1,5 +1,3 @@
-//About Page Wranger
-
 interface Env {
     AIRTABLE_PAT: string
     AIRTABLE_POLICIES_BASE_ID?: string

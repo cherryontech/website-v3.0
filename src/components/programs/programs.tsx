@@ -56,16 +56,6 @@ const Programs_Page = () => {
                 return response.json() as Promise<ProgramStatusResponse[]>
             })
             .then((data) => {
-                if (data.length === 0) {
-                    setRecords([])
-                    setError(
-                        systemMessages.global_err_fetch_failed.uiCopy.replace(
-                            '{content_type}',
-                            'program status records'
-                        )
-                    )
-                    return
-                }
                 setRecords(data)
             })
             .catch((fetchError: unknown) => {
@@ -85,6 +75,30 @@ const Programs_Page = () => {
 
         return () => controller.abort()
     }, [])
+
+    const missingRecordError =
+        systemMessages.global_err_fetch_failed.uiCopy.replace(
+            '{content_type}',
+            'program status records'
+        )
+
+    const programStatus = (programName: string) => {
+        if (error) {
+            return { programStatusData: null, error }
+        }
+        if (!records) {
+            return { programStatusData: null, error: null }
+        }
+        const programStatusData =
+            records.find((record) => record.programName === programName) ?? null
+        return {
+            programStatusData,
+            error: programStatusData ? null : missingRecordError,
+        }
+    }
+
+    const launchpadStatus = programStatus('Cherry Launchpad')
+    const careersStatus = programStatus('Cherry Careers')
 
     return (
         <>
@@ -138,14 +152,8 @@ const Programs_Page = () => {
                     Cherry Launchpad
                 </h2>
                 <TabSection
-                    programStatusData={
-                        records &&
-                        records?.filter(
-                            (record) =>
-                                record.programName === 'Cherry Launchpad'
-                        )[0]
-                    }
-                    error={error}
+                    programStatusData={launchpadStatus.programStatusData}
+                    error={launchpadStatus.error}
                     items={launchpadTabs}
                     getHeading={(element) => element.subheading}
                 />
@@ -294,13 +302,8 @@ const Programs_Page = () => {
                 </h2>
 
                 <TabSection
-                    programStatusData={
-                        records &&
-                        records?.filter(
-                            (record) => record.programName === 'Cherry Careers'
-                        )[0]
-                    }
-                    error={error}
+                    programStatusData={careersStatus.programStatusData}
+                    error={careersStatus.error}
                     items={careersTabs}
                     getHeading={(element) => element.subheading}
                 />
