@@ -4,6 +4,7 @@ import DropdownIcon from './DropdownIcon'
 import { assetSrc } from '../../util/assetSrc'
 
 type DropdownListProps<T> = {
+    sectionName: string
     items: T[]
     getHeading: (item: T) => ReactNode
     renderContent: (item: T) => ReactNode
@@ -17,6 +18,7 @@ type DropdownListProps<T> = {
 }
 
 export default function DropdownList<T>({
+    sectionName,
     items,
     getHeading,
     renderContent,
@@ -32,26 +34,28 @@ export default function DropdownList<T>({
         <>
             {items.map((item, index) => {
                 const key = getKey ? getKey(item, index) : index
-                const dropdownBlockId = `dropdown-block-${key}`
+                const dropdownBlockId = `${sectionName}-dropdown-${key}`
                 const isExpanded = expandedBlocks.includes(key)
                 const isLastBlock = index === items.length - 1
 
                 return (
                     <Fragment key={key}>
                         <div className={classNames.block}>
-                            <div className={classNames.heading}>
+                            <div
+                                className={classNames.heading}
+                                onClick={() => {
+                                    setExpandedBlocks((prev) =>
+                                        prev.includes(key)
+                                            ? prev.filter((i) => i !== key)
+                                            : [...prev, key]
+                                    )
+                                }}
+                            >
                                 <h2>{getHeading(item)}</h2>
 
                                 <button
                                     type="button"
                                     className="dropdown-button"
-                                    onClick={() => {
-                                        setExpandedBlocks((prev) =>
-                                            prev.includes(key)
-                                                ? prev.filter((i) => i !== key)
-                                                : [...prev, key]
-                                        )
-                                    }}
                                     aria-expanded={isExpanded}
                                     aria-controls={dropdownBlockId}
                                     aria-label={

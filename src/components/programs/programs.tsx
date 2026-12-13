@@ -7,6 +7,7 @@ import squadChat from '../../assets/programs/06_programs_squads.svg'
 import Icon from '../Icon'
 import DropdownList from './DropdownList'
 import TabSection from './TabSection'
+import { systemMessages } from '../../util/systemMessages'
 
 import {
     launchpadTabs,
@@ -24,14 +25,6 @@ interface ProgramStatusResponse {
     cohortEndDate: Date
     formattedCohortDates: string
     formattedAppWindow: string
-}
-
-const systemMessages = {
-    loading_msg_branded: 'Cherry-picking the goods...🍒',
-    global_err_fetch_failed: {
-        headline: 'Temporarily unavailable.',
-        uiCopy: 'Unable to fetch {content_type} right now.',
-    },
 }
 
 const Programs_Page = () => {
@@ -62,7 +55,19 @@ const Programs_Page = () => {
                 if (!response.ok) throw new Error('Request failed')
                 return response.json() as Promise<ProgramStatusResponse[]>
             })
-            .then(setRecords)
+            .then((data) => {
+                if (data.length === 0) {
+                    setRecords([])
+                    setError(
+                        systemMessages.global_err_fetch_failed.uiCopy.replace(
+                            '{content_type}',
+                            'program status records'
+                        )
+                    )
+                    return
+                }
+                setRecords(data)
+            })
             .catch((fetchError: unknown) => {
                 if (
                     fetchError instanceof DOMException &&
@@ -147,6 +152,7 @@ const Programs_Page = () => {
                 <div className="cherry-squad__body">
                     <div className="cherry-squad__content mobile-dropdown-container">
                         <DropdownList
+                            sectionName="launchpad"
                             items={launchpadTabs}
 
                             classNames={{
@@ -212,7 +218,7 @@ const Programs_Page = () => {
                     <div className="cherry-squad__content">
                         <DropdownList
                             items={cherrySquadContent}
-
+                            sectionName="squads"
                             classNames={{
                                 block: 'cs-content-block',
                                 heading: 'cs-heading',
@@ -303,7 +309,7 @@ const Programs_Page = () => {
                     <div className="cherry-squad__content mobile-dropdown-container">
                         <DropdownList
                             items={careersTabs}
-
+                            sectionName="careers"
                             classNames={{
                                 block: 'cs-content-block',
                                 heading: 'cs-heading',

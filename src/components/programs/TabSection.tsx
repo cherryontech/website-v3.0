@@ -17,8 +17,25 @@ interface ProgramStatusData {
     formattedAppWindow: string
 }
 
-type TabSectionProps<T> = {
-    programStatusData: ProgramStatusData | null
+type TabCopyBlock =
+    | {
+          type: 'paragraph'
+          text: string
+      }
+    | {
+          type: 'list'
+          items: { [key: string]: string }[]
+      }
+
+type TabItem = {
+    subheading: string
+    image?: SvgComponent & ImageMetadata
+    imageAlt?: string
+    detailed_copy: TabCopyBlock[]
+}
+
+type TabSectionProps<T extends TabItem> = {
+    programStatusData?: ProgramStatusData | null
     getHeading: (item: T) => ReactNode
     items: T[]
     error?: string | null
@@ -71,7 +88,7 @@ const tabSectionMessages = {
     },
 }
 
-function TabSection<T>({
+function TabSection<T extends TabItem>({
     programStatusData,
     items,
     getHeading,
