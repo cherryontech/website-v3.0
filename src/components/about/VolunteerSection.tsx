@@ -1,8 +1,16 @@
 import { useState, useEffect } from 'react'
+import { systemMessages } from '../../util/systemMessages'
 
 interface VolunteerTableProps {
     url: string
     title: string
+}
+
+interface VolunteerListProps {
+    records: VolunteerResponse[] | null
+    error: string | null
+    title: string
+    url: string
 }
 
 interface VolunteerResponse {
@@ -10,14 +18,6 @@ interface VolunteerResponse {
     photo: string
     firstName: string
     lastName: string
-}
-
-const systemMessages = {
-    loading_msg_branded: 'Cherry-picking the goods...🍒',
-    global_err_fetch_failed: {
-        headline: 'Temporarily unavailable.',
-        uiCopy: 'Unable to fetch {content_type} right now.',
-    },
 }
 
 const VolunteerSection = () => {
@@ -88,34 +88,47 @@ const VolunteerSection = () => {
                     </div>
                     <div className="volunteer-tables">
                         <h2 className="volunteer-title">The Community Squad</h2>
-                        {records && records.length > 0 ? (
-                            <VolunteerTable
-                                title="Community Squad members"
-                                url={
-                                    'https://airtable.com/embed/appQGB7QVsOOx0rX1/shrtN10W9uJvICrBp'
-                                }
-                            />
-                        ) : (
-                            <EmptyStateCard />
-                        )}
+                        <VolunteerList
+                            records={records}
+                            error={error}
+                            title="Community Squad members"
+                            url="https://airtable.com/embed/appQGB7QVsOOx0rX1/shrtN10W9uJvICrBp"
+                        />
                     </div>
                     <div>
                         <h2 className="volunteer-title">Guest Cherries</h2>
-                        {records && records.length > 0 ? (
-                            <VolunteerTable
-                                title="Guest cherries"
-                                url={
-                                    'https://airtable.com/embed/appQGB7QVsOOx0rX1/shrHSd5CTlUEzeYuj'
-                                }
-                            />
-                        ) : (
-                            <EmptyStateCard />
-                        )}
+                        <VolunteerList
+                            records={records}
+                            error={error}
+                            title="Guest cherries"
+                            url="https://airtable.com/embed/appQGB7QVsOOx0rX1/shrHSd5CTlUEzeYuj"
+                        />
                     </div>
                 </div>
             </section>
         </>
     )
+}
+
+const VolunteerList = ({ records, error, title, url }: VolunteerListProps) => {
+    if (error) {
+        return (
+            <div role="alert">
+                <h3>{systemMessages.global_err_fetch_failed.headline}</h3>
+                <p>{error}</p>
+            </div>
+        )
+    }
+
+    if (!records) {
+        return <p>{systemMessages.loading_msg_branded}</p>
+    }
+
+    if (records.length === 0) {
+        return <EmptyStateCard />
+    }
+
+    return <VolunteerTable title={title} url={url} />
 }
 
 const VolunteerTable = ({ url, title }: VolunteerTableProps) => {

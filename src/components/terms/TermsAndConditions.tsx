@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import termsIllustration from '../../assets/policies/terms.svg'
+import { systemMessages } from '../../util/systemMessages'
 import '../../styles/policies.css'
 
 interface TermsSection {
@@ -13,14 +14,6 @@ interface TermsSection {
 interface TermsResponse {
     lastUpdated: string | null
     sections: TermsSection[]
-}
-
-const systemMessages = {
-    loading_msg_branded: 'Cherry-picking the goods...🍒',
-    global_err_fetch_failed: {
-        headline: 'Temporarily unavailable.',
-        uiCopy: 'Unable to fetch {content_type} right now.',
-    },
 }
 
 const formatDate = (date: string) => {
