@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
+import { systemMessages } from '../../util/systemMessages'
 import ReactMarkdown from 'react-markdown'
 import privacyIllustration from '../../assets/policies/privacy.svg'
-import { systemMessages } from '../../util/systemMessages'
 import '../../styles/policies.css'
 
 interface PolicySection {

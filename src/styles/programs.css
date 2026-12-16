@@ -79,6 +79,14 @@
     gap: 12px;
 }
 
+.cherry-launchpad__title,
+.cherry-careers__title {
+    font-weight: var(--font-weight-bold);
+    width: calc(100% - 48px);
+    display: flex;
+    align-self: center;
+}
+
 /* CHERRY SQUADS */
 
 .cherry-squads {
@@ -148,6 +156,7 @@
     padding: var(--spacing-0, 0);
     justify-content: space-between;
     align-items: flex-start;
+    cursor: pointer;
 }
 
 .dropdown-button {
@@ -157,6 +166,7 @@
     justify-content: center;
     align-items: center;
     flex-shrink: 0;
+    cursor: pointer;
 }
 
 .dropdown-button svg {
@@ -268,6 +278,16 @@ html {
         aspect-ratio: 1/1;
     }
 
+    .button-container {
+        flex-direction: row;
+        gap: 16px;
+    }
+
+    .cherry-launchpad__title,
+    .cherry-careers__title {
+        align-self: start;
+    }
+
     .cherry-squads {
         padding: var(--spacing-25, 100px) var(--spacing-15, 60px);
     }
@@ -323,6 +343,12 @@ html {
 
     .cherry-squads {
         padding: var(--spacing-25, 100px);
+    }
+
+    .cherry-launchpad__title,
+    .cherry-careers__title {
+        align-self: center;
+        width: min(calc(100% - 64px), 1464px);
     }
 
     .cherry-squad__body {

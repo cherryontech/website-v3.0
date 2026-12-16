@@ -67,6 +67,17 @@ const SponsorList = () => {
     return (
         <>
             <div className="sponsor-list">
+                {!records && !error && (
+                    <p>{systemMessages.loading_msg_branded}</p>
+                )}
+                {error && (
+                    <div role="alert">
+                        <h2>
+                            {systemMessages.global_err_fetch_failed.headline}
+                        </h2>
+                        <p>{error}</p>
+                    </div>
+                )}
                 {records &&
                     records.map((record, index) => {
                         return record.activeStatus === 'Yes' ? (

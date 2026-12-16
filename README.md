@@ -69,3 +69,13 @@ To deploy, set `AIRTABLE_PAT` as a Cloudflare Worker secret and configure the ba
 The implemented policy endpoints are `GET /api/v1/policies/terms-and-conditions`, `GET /api/v1/policies/privacy-policy`, and `GET /api/v1/policies/code-of-conduct`. They read published records from the matching tables in the base configured by `AIRTABLE_POLICIES_BASE_ID`, in display order. Terms and Conditions uses `AIRTABLE_TABLE_NAME` when that variable is set.
 
 The volunteers endpoint, `GET /api/v1/volunteers`, reads the `Volunteers` table in the base configured by `AIRTABLE_VOLUNTEERS_BASE_ID` and maps the `Full name`, `Photo`, `First name`, and `Last name` fields to the volunteer API response. The sponsors endpoint, `GET /api/v1/sponsors`, reads the `Sponsors` table in the base configured by `AIRTABLE_SPONSORS_BASE_ID` and maps `Sponsor Name`, `Logo`, `Active Status`, `Website Link`, and `Display Order`. All endpoints use the shared `AIRTABLE_PAT`. Set `AIRTABLE_VOLUNTEERS_TABLE_NAME` or `AIRTABLE_SPONSORS_TABLE_NAME` only if a table has a different name.
+
+### Note about changing field names in AirTable tables
+
+The file workers/terms-api/src/index.ts, which sets API endpoints for the tables, depends on names of fields in those tables, NOT on the field IDs. The filterByFormula paramter used in index.ts does not support field IDs, so field names are used instead. This means that changing the name of a field in any of the tables will cause the retrieval of that data to break in the index.ts file. If you must change a field name, you will need to change it in the following places in index.ts:
+
+1. The interface for that table (for example: AirtableSponsorRecord for the Sponsors table)
+2. The field array for that table (for example: the sponsorFields constant for the Sponsors table)
+3. The appropriate field for a table's payload function (for example: toSponsorsPayload() for the Sponsors table)
+
+Please note that you can change the name of the table itself, since index.ts is using the table ID and not its name, unlike with the fields in that table.
