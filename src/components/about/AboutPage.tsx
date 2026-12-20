@@ -156,17 +156,17 @@ const AboutPage = () => {
                     <div className="journey-card-list-container">
                         <div className="journey-card-list">
                             {journeyCardData.map((card, index) => (
-                                <>
-                                    <div className="journey-card-list-item">
-                                        <JourneyCard
-                                            date={card.date}
-                                            title={card.title}
-                                            entry={card.entry}
-                                            index={index}
-                                            key={index}
-                                        />
-                                    </div>
-                                </>
+                                <div
+                                    className="journey-card-list-item"
+                                    key={card.title}
+                                >
+                                    <JourneyCard
+                                        date={card.date}
+                                        title={card.title}
+                                        entry={card.entry}
+                                        index={index}
+                                    />
+                                </div>
                             ))}
                         </div>
                     </div>

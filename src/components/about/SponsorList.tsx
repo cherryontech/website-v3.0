@@ -2,13 +2,6 @@ import { useState, useEffect } from 'react'
 import { assetSrc } from '../../util/assetSrc'
 import { systemMessages } from '../../util/systemMessages'
 
-interface FieldsTable {
-    sponsorName: string
-    logo: string
-    activeStatus: string
-    websiteLink: string
-}
-
 interface SponsorResponse {
     id: string
     sponsorName: string
@@ -79,13 +72,14 @@ const SponsorList = () => {
                     </div>
                 )}
                 {records &&
-                    records.map((record, index) => {
+                    records.map((record) => {
                         return record.activeStatus === 'Yes' ? (
                             <a
                                 className="sponsor"
                                 href={`${record.websiteLink}`}
                                 target="_blank"
                                 aria-label={`${record.sponsorName} logo (website opens in a new tab)`}
+                                key={record.sponsorName}
                             >
                                 <img
                                     src={assetSrc(record.logo)}
