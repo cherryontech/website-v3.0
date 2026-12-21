@@ -42,6 +42,7 @@ interface AirtableVolunteersResponse {
 }
 
 interface AirtableSponsorRecord {
+    id: string
     fields: {
         Sponsor?: string
         Logo?: Array<{ url?: string }>
@@ -340,7 +341,8 @@ function toProgramStatusPayload(records: AirtableProgramStatusRecord[]) {
 
 function toSponsorsPayload(records: AirtableSponsorRecord[]) {
     return records
-        .map(({ fields: recordFields }) => ({
+        .map(({ id, fields: recordFields }) => ({
+            id,
             sponsorName: recordFields['Sponsor'] ?? '',
             logo: recordFields.Logo?.[0]?.url ?? '',
             activeStatus: recordFields['Active Status'] ?? '',

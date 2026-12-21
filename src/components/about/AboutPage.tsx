@@ -135,13 +135,13 @@ const AboutPage = () => {
                         </p>
                     </div>
                     <div className="card-list">
-                        {impactCardData.map((card, index) => (
+                        {impactCardData.map((card) => (
                             <ImpactCard
                                 imageName={card.imageName}
                                 title={card.title}
                                 text={card.text}
                                 titleSize={card.titleSize}
-                                key={index}
+                                key={card.id}
                             />
                         ))}
                     </div>
@@ -158,7 +158,7 @@ const AboutPage = () => {
                             {journeyCardData.map((card, index) => (
                                 <div
                                     className="journey-card-list-item"
-                                    key={card.title}
+                                    key={card.id}
                                 >
                                     <JourneyCard
                                         date={card.date}
@@ -227,7 +227,7 @@ const AboutPage = () => {
                         </p>
                     </div>
                     <div className="member-list">
-                        {memberCardData.map((card, index) => (
+                        {memberCardData.map((card) => (
                             <MemberCard
                                 imageName={card.imageName}
                                 firstName={card.firstName}
@@ -235,7 +235,7 @@ const AboutPage = () => {
                                 jobTitle={card.jobTitle}
                                 pronouns={card.pronouns}
                                 linkedIn={card.linkedIn}
-                                key={index}
+                                key={card.id}
                             />
                         ))}
                     </div>

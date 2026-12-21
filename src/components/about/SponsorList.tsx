@@ -7,6 +7,7 @@ interface SponsorResponse {
     sponsorName: string
     logo: string
     activeStatus: string
+    displayOrder: string
     websiteLink: string
 }
 
@@ -79,7 +80,7 @@ const SponsorList = () => {
                                 href={`${record.websiteLink}`}
                                 target="_blank"
                                 aria-label={`${record.sponsorName} logo (website opens in a new tab)`}
-                                key={record.sponsorName}
+                                key={record.id}
                             >
                                 <img
                                     src={assetSrc(record.logo)}
