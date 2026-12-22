@@ -64,7 +64,9 @@ For local development, copy `workers/content-api/.dev.vars.example` to `workers/
 
 The local Worker caches Airtable responses for one week (with the sole exception of the Sponsor data, which is only cached for one hour to avoid the caching of expired image URLs for the logos) to reduce API calls during development. The deployed Worker uses a one-day cache by default. Airtable changes appear after the cached response expires; to show an update immediately, delete or purge the corresponding cached Worker response.
 
-To deploy, set `AIRTABLE_PAT` as a Cloudflare Worker secret and configure the base ID variables used by the implemented endpoints, then run `npm run content-worker:deploy`.
+To deploy, set `AIRTABLE_PAT` as a Worker secret and configure the required Airtable base IDs in the Cloudflare dashboard. Then run `npm run content-worker:deploy` from the project root.
+
+`workers/content-api/wrangler.jsonc` sets `keep_vars` to `true`, so deployments preserve dashboard variables such as the base IDs. If a variable is also defined in `wrangler.jsonc`, the value in that file takes precedence.
 
 The implemented policy endpoints are `GET /api/v1/policies/terms-and-conditions`, `GET /api/v1/policies/privacy-policy`, and `GET /api/v1/policies/code-of-conduct`. They read published records from the matching tables in the base configured by `AIRTABLE_POLICIES_BASE_ID`, in display order. Terms and Conditions uses `AIRTABLE_TABLE_NAME` when that variable is set.
 
