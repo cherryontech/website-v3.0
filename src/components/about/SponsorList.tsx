@@ -7,7 +7,7 @@ interface SponsorResponse {
     sponsorName: string
     logo: string
     activeStatus: string
-    displayOrder: string
+    displayOrder: number
     websiteLink: string
 }
 

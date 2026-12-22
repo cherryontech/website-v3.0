@@ -152,7 +152,7 @@ const AboutPage = () => {
                 aria-labelledby="journey-title"
             >
                 <div className="journey-grid">
-                    <h1>Our Journey Highlights</h1>
+                    <h1 id="journey-title">Our Journey Highlights</h1>
                     <div className="journey-card-list-container">
                         <div className="journey-card-list">
                             {journeyCardData.map((card, index) => (
