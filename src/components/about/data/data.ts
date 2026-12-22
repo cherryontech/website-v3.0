@@ -10,18 +10,21 @@ import { assetSrc } from '../../../util/assetSrc'
 
 export const impactCardData = [
     {
+        id: '1',
         imageName: assetSrc(redCard),
         title: '20+',
         text: 'Projects Launched',
         titleSize: 'normal',
     },
     {
+        id: '2',
         imageName: assetSrc(purpleCard),
         title: '160+',
         text: 'Collaborators Connected',
         titleSize: 'normal',
     },
     {
+        id: '3',
         imageName: assetSrc(greenCard),
         title: '∞',
         text: 'A Global Ally Network',
@@ -31,6 +34,7 @@ export const impactCardData = [
 
 export const journeyCardData = [
     {
+        id: '1',
         date: 'July 2020',
         title: 'Our Concept is Born',
         entry: `Launching our very first squad as a proof of
@@ -39,6 +43,7 @@ export const journeyCardData = [
             marginalized genders thrive.`,
     },
     {
+        id: '2',
         date: 'Spring 2023',
         title: '1st Cohort Launch',
         entry: `We officially scale the squad model, opening doors
@@ -46,6 +51,7 @@ export const journeyCardData = [
                 mentorship.`,
     },
     {
+        id: '3',
         date: 'Fall 2023',
         title: '2nd Cohort Launch',
         entry: `Our cherry bunch expands as more squads launch and
@@ -53,6 +59,7 @@ export const journeyCardData = [
                 new mentors and a community-building team.`,
     },
     {
+        id: '4',
         date: 'Spring 2024',
         title: '3rd Cohort Launch',
         entry: `Another group of tech squads begins, continuing to
@@ -60,6 +67,7 @@ export const journeyCardData = [
                 network.`,
     },
     {
+        id: '5',
         date: 'Fall 2024',
         title: 'Official Non-Profit',
         entry: `We become a registered Canadian non-profit,
@@ -67,6 +75,7 @@ export const journeyCardData = [
                 bold, inclusive direction.`,
     },
     {
+        id: '6',
         date: 'Fall 2025',
         title: '4th Cohort Launch',
         entry: `Our momentum keeps building as a fresh group of tech
@@ -74,6 +83,7 @@ export const journeyCardData = [
                 together.`,
     },
     {
+        id: '7',
         date: 'Spring 2026',
         title: 'Anchoring Our Roots',
         entry: `Building our new website and strengthening our
@@ -81,6 +91,7 @@ export const journeyCardData = [
                 and purpose-driven design.`,
     },
     {
+        id: '9',
         date: 'Fall 2026',
         title: '5th Cohort Launch',
         entry: `The momentum continues. Our next wave of tech squads
@@ -88,6 +99,7 @@ export const journeyCardData = [
                 possibilities.`,
     },
     {
+        id: '10',
         date: 'Spring 2027',
         title: 'Cherry Careers Launch',
         entry: `We roll out tailored career support, featuring mock
@@ -98,6 +110,7 @@ export const journeyCardData = [
 
 export const memberCardData = [
     {
+        id: '1',
         imageName: assetSrc(julieth),
         name: 'Julieth Fajardo',
         firstName: 'Julieth',
@@ -107,6 +120,7 @@ export const memberCardData = [
         linkedIn: 'https://www.linkedin.com/in/julietafb/',
     },
     {
+        id: '2',
         imageName: assetSrc(allie),
         name: 'Allie Quintano',
         firstName: 'Allie',
@@ -116,6 +130,7 @@ export const memberCardData = [
         linkedIn: 'https://www.linkedin.com/in/alliequintano/',
     },
     {
+        id: '3',
         imageName: assetSrc(aiden),
         name: 'Aiden Hirshfield',
         firstName: 'Aiden',

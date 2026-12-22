@@ -21,7 +21,10 @@ const AboutPage = () => {
                 <div className="section-grid hero section-container">
                     <div className="hero-details">
                         <div>
-                            <div className="display-1 font-geologica font-bold">
+                            <div
+                                id="home-title"
+                                className="display-1 font-geologica font-bold"
+                            >
                                 The{' '}
                                 <span className="word-highlight">Spark</span>{' '}
                                 Behind the Movement
@@ -53,7 +56,9 @@ const AboutPage = () => {
                     </div>
                     <div className="foundation-content">
                         <div className="text-container">
-                            <h1 className="title">Our Foundation</h1>
+                            <h1 id="foundation-title" className="title">
+                                Our Foundation
+                            </h1>
                             <div className="subsection-content">
                                 <h2 className="subsection-title">Vision</h2>
                                 <p>
@@ -123,7 +128,7 @@ const AboutPage = () => {
             <section className="section-impact" aria-labelledby="impact-title">
                 <div className="impact-grid">
                     <div className="impact-content header-content-container">
-                        <h1>Impact in Action</h1>
+                        <h1 id="impact-title">Impact in Action</h1>
                         <p>
                             When marginalized genders collaborate, the results
                             are powerful.
@@ -136,6 +141,7 @@ const AboutPage = () => {
                                 title={card.title}
                                 text={card.text}
                                 titleSize={card.titleSize}
+                                key={card.id}
                             />
                         ))}
                     </div>
@@ -146,20 +152,21 @@ const AboutPage = () => {
                 aria-labelledby="journey-title"
             >
                 <div className="journey-grid">
-                    <h1>Our Journey Highlights</h1>
+                    <h1 id="journey-title">Our Journey Highlights</h1>
                     <div className="journey-card-list-container">
                         <div className="journey-card-list">
                             {journeyCardData.map((card, index) => (
-                                <>
-                                    <div className="journey-card-list-item">
-                                        <JourneyCard
-                                            date={card.date}
-                                            title={card.title}
-                                            entry={card.entry}
-                                            index={index}
-                                        />
-                                    </div>
-                                </>
+                                <div
+                                    className="journey-card-list-item"
+                                    key={card.id}
+                                >
+                                    <JourneyCard
+                                        date={card.date}
+                                        title={card.title}
+                                        entry={card.entry}
+                                        index={index}
+                                    />
+                                </div>
                             ))}
                         </div>
                     </div>
@@ -171,7 +178,10 @@ const AboutPage = () => {
             >
                 <div className="section-container">
                     <div className="sponsor-display">
-                        <div className="sponsor-display-title display-3 font-bold">
+                        <div
+                            id="sponsor-title"
+                            className="sponsor-display-title display-3 font-bold"
+                        >
                             With Gratitude to Our Cherry Supporters
                         </div>
                         <div>
@@ -202,7 +212,10 @@ const AboutPage = () => {
                 className="section-directors"
                 aria-labelledby="team-members-title"
             >
-                <div className="display-3 section-title font-bold">
+                <div
+                    className="display-3 section-title font-bold"
+                    id="team-members-title"
+                >
                     Meet the Bunch
                 </div>
                 <div className="director-content">
@@ -222,6 +235,7 @@ const AboutPage = () => {
                                 jobTitle={card.jobTitle}
                                 pronouns={card.pronouns}
                                 linkedIn={card.linkedIn}
+                                key={card.id}
                             />
                         ))}
                     </div>

@@ -1,14 +1,73 @@
 import { useState, useEffect } from 'react'
+import { systemMessages } from '../../util/systemMessages'
 
 interface VolunteerTableProps {
     url: string
     title: string
 }
 
+interface VolunteerListProps {
+    records: VolunteerResponse[] | null
+    error: string | null
+    title: string
+    url: string
+}
+
+interface VolunteerResponse {
+    fullName: string
+    photo: string
+    firstName: string
+    lastName: string
+}
+
 const VolunteerSection = () => {
-    const [records, setRecords] = useState(null)
+    const [records, setRecords] = useState<VolunteerResponse[] | null>(null)
+    const [error, setError] = useState<string | null>(null)
 
     //Placeholder for fetching volunteer records
+
+    useEffect(() => {
+        const apiUrl = import.meta.env.PUBLIC_CONTENT_API_URL?.replace(
+            /\/$/,
+            ''
+        )
+        if (!apiUrl) {
+            setError(
+                systemMessages.global_err_fetch_failed.uiCopy.replace(
+                    '{content_type}',
+                    'volunteer records'
+                )
+            )
+            return
+        }
+
+        const controller = new AbortController()
+
+        fetch(`${apiUrl}/api/v1/volunteers`, {
+            signal: controller.signal,
+        })
+            .then((response) => {
+                if (!response.ok) throw new Error('Request failed')
+                return response.json() as Promise<VolunteerResponse[]>
+            })
+            .then(setRecords)
+            .catch((fetchError: unknown) => {
+                if (
+                    fetchError instanceof DOMException &&
+                    fetchError.name === 'AbortError'
+                ) {
+                    return
+                }
+                setError(
+                    systemMessages.global_err_fetch_failed.uiCopy.replace(
+                        '{content_type}',
+                        'volunteer records'
+                    )
+                )
+            })
+
+        return () => controller.abort()
+    }, [])
 
     return (
         <>
@@ -18,7 +77,7 @@ const VolunteerSection = () => {
             >
                 <div className="volunteer-container">
                     <div className="text-container header-content-container">
-                        <h1>Our Helping Cherries</h1>
+                        <h1 id="volunteers-title">Our Helping Cherries</h1>
                         <p>
                             Cherry On Tech is powered by an incredible, rotating
                             squad of mentors and community members who dedicate
@@ -29,34 +88,47 @@ const VolunteerSection = () => {
                     </div>
                     <div className="volunteer-tables">
                         <h2 className="volunteer-title">The Community Squad</h2>
-                        {records && records ? (
-                            <VolunteerTable
-                                title="Community Squad members"
-                                url={
-                                    'https://airtable.com/embed/appQGB7QVsOOx0rX1/shrtN10W9uJvICrBp'
-                                }
-                            />
-                        ) : (
-                            <EmptyStateCard />
-                        )}
+                        <VolunteerList
+                            records={records}
+                            error={error}
+                            title="Community Squad members"
+                            url="https://airtable.com/embed/appQGB7QVsOOx0rX1/shrtN10W9uJvICrBp"
+                        />
                     </div>
                     <div>
                         <h2 className="volunteer-title">Guest Cherries</h2>
-                        {records && records ? (
-                            <VolunteerTable
-                                title="Guest cherries"
-                                url={
-                                    'https://airtable.com/embed/appQGB7QVsOOx0rX1/shrHSd5CTlUEzeYuj'
-                                }
-                            />
-                        ) : (
-                            <EmptyStateCard />
-                        )}
+                        <VolunteerList
+                            records={records}
+                            error={error}
+                            title="Guest cherries"
+                            url="https://airtable.com/embed/appQGB7QVsOOx0rX1/shrHSd5CTlUEzeYuj"
+                        />
                     </div>
                 </div>
             </section>
         </>
     )
+}
+
+const VolunteerList = ({ records, error, title, url }: VolunteerListProps) => {
+    if (error) {
+        return (
+            <div role="alert">
+                <h3>{systemMessages.global_err_fetch_failed.headline}</h3>
+                <p>{error}</p>
+            </div>
+        )
+    }
+
+    if (!records) {
+        return <p>{systemMessages.loading_msg_branded}</p>
+    }
+
+    if (records.length === 0) {
+        return <EmptyStateCard />
+    }
+
+    return <VolunteerTable title={title} url={url} />
 }
 
 const VolunteerTable = ({ url, title }: VolunteerTableProps) => {
