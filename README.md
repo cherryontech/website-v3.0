@@ -68,9 +68,24 @@ To deploy, set `AIRTABLE_PAT` as a Worker secret and configure the required Airt
 
 `workers/content-api/wrangler.jsonc` sets `keep_vars` to `true`, so deployments preserve dashboard variables such as the base IDs. If a variable is also defined in `wrangler.jsonc`, the value in that file takes precedence.
 
-The implemented policy endpoints are `GET /api/v1/policies/terms-and-conditions`, `GET /api/v1/policies/privacy-policy`, and `GET /api/v1/policies/code-of-conduct`. They read published records from the matching tables in the base configured by `AIRTABLE_POLICIES_BASE_ID`, in display order. Terms and Conditions uses `AIRTABLE_TABLE_NAME` when that variable is set.
+### Airtable tables
 
-The volunteers endpoint, `GET /api/v1/volunteers`, reads the `Volunteers` table in the base configured by `AIRTABLE_VOLUNTEERS_BASE_ID` and maps the `Full name`, `Photo`, `First name`, and `Last name` fields to the volunteer API response. The sponsors endpoint, `GET /api/v1/sponsors`, reads the `Sponsors` table in the base configured by `AIRTABLE_SPONSORS_BASE_ID` and maps `Sponsor`, `Logo`, `Active Status`, `Website Link`, and `Display Order`. All endpoints use the shared `AIRTABLE_PAT`. Set `AIRTABLE_VOLUNTEERS_TABLE_NAME` or `AIRTABLE_SPONSORS_TABLE_NAME` only if a table has a different name.
+Each endpoint uses the default table name below unless its optional table variable is set. If you rename a table, set the corresponding variable in `workers/content-api/.dev.vars` locally and in the Cloudflare dashboard for the deployed Worker. Renaming a base requires no changes as long as its ID stays the same.
+
+| GET endpoint                            | Default table        | Optional table variable                    |
+| --------------------------------------- | -------------------- | ------------------------------------------ |
+| `/api/v1/policies/terms-and-conditions` | Terms and Conditions | `AIRTABLE_TERMS_AND_CONDITIONS_TABLE_NAME` |
+| `/api/v1/policies/privacy-policy`       | Privacy Policy       | `AIRTABLE_PRIVACY_POLICY_TABLE_NAME`       |
+| `/api/v1/policies/code-of-conduct`      | Code of Conduct      | `AIRTABLE_CODE_OF_CONDUCT_TABLE_NAME`      |
+| `/api/v1/volunteers`                    | Volunteers           | `AIRTABLE_VOLUNTEERS_TABLE_NAME`           |
+| `/api/v1/sponsors`                      | Sponsors             | `AIRTABLE_SPONSORS_TABLE_NAME`             |
+| `/api/v1/program-status`                | Program Status       | `AIRTABLE_PROGRAM_STATUS_TABLE_NAME`       |
+
+If you previously set `AIRTABLE_TABLE_NAME` to a custom name, copy its value to `AIRTABLE_TERMS_AND_CONDITIONS_TABLE_NAME` before deploying. The default name needs no override. Remove the old variable after the new Worker is deployed.
+
+The three policy endpoints share `AIRTABLE_POLICIES_BASE_ID` and return published records in display order. Program Status uses `AIRTABLE_PROGRAM_STATUS_BASE_ID`.
+
+The volunteers endpoint, `GET /api/v1/volunteers`, reads the `Volunteers` table in the base configured by `AIRTABLE_VOLUNTEERS_BASE_ID` and maps the `Full name`, `Photo`, `First name`, and `Last name` fields to the volunteer API response. The sponsors endpoint, `GET /api/v1/sponsors`, reads the `Sponsors` table in the base configured by `AIRTABLE_SPONSORS_BASE_ID` and maps `Sponsor`, `Logo`, `Active Status`, `Website Link`, and `Display Order`. All endpoints use the shared `AIRTABLE_PAT`.
 
 ### Note about changing field names in Airtable tables
 
@@ -79,13 +94,3 @@ The file workers/content-api/src/index.ts, which sets API endpoints for the tabl
 1. The interface for that table (for example: AirtableSponsorRecord for the Sponsors table)
 2. The field array for that table (for example: the sponsorFields constant for the Sponsors table)
 3. The appropriate field for a table's payload function (for example: toSponsorsPayload() for the Sponsors table)
-
-Please note that you can change the name of the base, since index.ts is using the base ID and not its name, unlike with the fields in that table.
-
-Table names are also used by name, not by table ID. Renaming a table in Airtable breaks the matching request until the new name is used in `workers/content-api/src/index.ts`. If you must change a table name, update it in these places:
-
-1. For `Terms and Conditions`, `Privacy Policy`, or `Code of Conduct`, change the table name in the `policyEndpoints` object. The Terms and Conditions route uses `AIRTABLE_TABLE_NAME` when that variable is set, so also update that value in `workers/content-api/wrangler.jsonc` and in the deployed Worker variables. Changing only `policyEndpoints` is not enough while `AIRTABLE_TABLE_NAME` still holds the old name.
-2. For `Volunteers`, `Sponsors`, or `Program Status`, change the default table name in that table's fetch function (`fetchVolunteerRecords`, `fetchSponsorRecords`, or `fetchProgramStatusRecords`).
-3. If the matching table-name variable is set (`AIRTABLE_VOLUNTEERS_TABLE_NAME`, `AIRTABLE_SPONSORS_TABLE_NAME`, or `AIRTABLE_PROGRAM_STATUS_TABLE_NAME`), update that variable in `workers/content-api/.dev.vars` and in the deployed Worker variables. The fetch function uses the variable when it is set, and falls back to the default name only when it is not.
-
-The API URL is built from the base ID and the table name. The base name is not part of that URL, so renaming a base does not require a change in `index.ts` or in `.dev.vars`, as long as the base ID stays the same. Locally those IDs come from `.dev.vars`. The deployed Worker uses the same base ID variables configured for the Worker.

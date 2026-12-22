@@ -1,7 +1,9 @@
 interface Env {
     AIRTABLE_PAT: string
     AIRTABLE_POLICIES_BASE_ID?: string
-    AIRTABLE_TABLE_NAME?: string
+    AIRTABLE_TERMS_AND_CONDITIONS_TABLE_NAME?: string
+    AIRTABLE_PRIVACY_POLICY_TABLE_NAME?: string
+    AIRTABLE_CODE_OF_CONDUCT_TABLE_NAME?: string
     AIRTABLE_VOLUNTEERS_BASE_ID?: string
     AIRTABLE_VOLUNTEERS_TABLE_NAME?: string
     AIRTABLE_SPONSORS_BASE_ID?: string
@@ -81,10 +83,22 @@ interface TermsSection {
     displayOrder: number
 }
 
-const policyEndpoints: Record<string, string> = {
-    '/api/v1/policies/terms-and-conditions': 'Terms and Conditions',
-    '/api/v1/policies/privacy-policy': 'Privacy Policy',
-    '/api/v1/policies/code-of-conduct': 'Code of Conduct',
+const policyEndpoints: Record<
+    string,
+    { name: string; tableVariable: keyof Env }
+> = {
+    '/api/v1/policies/terms-and-conditions': {
+        name: 'Terms and Conditions',
+        tableVariable: 'AIRTABLE_TERMS_AND_CONDITIONS_TABLE_NAME',
+    },
+    '/api/v1/policies/privacy-policy': {
+        name: 'Privacy Policy',
+        tableVariable: 'AIRTABLE_PRIVACY_POLICY_TABLE_NAME',
+    },
+    '/api/v1/policies/code-of-conduct': {
+        name: 'Code of Conduct',
+        tableVariable: 'AIRTABLE_CODE_OF_CONDUCT_TABLE_NAME',
+    },
 }
 const volunteersEndpointPath = '/api/v1/volunteers'
 const fields = [
@@ -401,10 +415,10 @@ export default {
         const isSponsorsEndpoint = url.pathname === sponsorsEndpointPath
         const isProgramStatusEndpoint =
             url.pathname === programStatusEndpointPath
-        const policyTableName = policyEndpoints[url.pathname]
+        const policy = policyEndpoints[url.pathname]
 
         if (
-            !policyTableName &&
+            !policy &&
             !isVolunteersEndpoint &&
             !isSponsorsEndpoint &&
             !isProgramStatusEndpoint
@@ -467,10 +481,7 @@ export default {
 
         try {
             const policyTable =
-                url.pathname === '/api/v1/policies/terms-and-conditions' &&
-                env.AIRTABLE_TABLE_NAME
-                    ? env.AIRTABLE_TABLE_NAME
-                    : policyTableName
+                policy && (env[policy.tableVariable] || policy.name)
             const payload = isProgramStatusEndpoint
                 ? toProgramStatusPayload(await fetchProgramStatusRecords(env))
                 : isSponsorsEndpoint
@@ -506,7 +517,7 @@ export default {
                   ? 'sponsor records'
                   : isVolunteersEndpoint
                     ? 'volunteer records'
-                    : policyTableName
+                    : policy.name
             return jsonResponse(
                 { error: `Unable to load ${resourceName}` },
                 502,

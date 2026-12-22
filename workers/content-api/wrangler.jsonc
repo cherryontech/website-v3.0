@@ -5,7 +5,4 @@
     "compatibility_date": "2026-10-19",
     "workers_dev": true,
     "keep_vars": true,
-    "vars": {
-        "AIRTABLE_TABLE_NAME": "Terms and Conditions",
-    },
 }
