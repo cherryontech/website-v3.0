@@ -62,9 +62,20 @@ Pages that use Airtable should retrieve data through the Cloudflare Worker. Keep
 
 For local development, copy `workers/content-api/.dev.vars.example` to `workers/content-api/.dev.vars`, then set `AIRTABLE_PAT` and the base ID variables required by the pages you are working on. Set `PUBLIC_CONTENT_API_URL` in the root `.env` to the Worker origin; use `http://localhost:8787` locally. Run `npm run content-worker:dev` and `npm run dev` in separate terminals.
 
-The local Worker caches Airtable responses for one week (with the sole exception of the Sponsor data, which is only cached for one hour to avoid the caching of expired image URLs for the logos) to reduce API calls during development. The deployed Worker uses a one-day cache by default. Airtable changes appear after the cached response expires; to show an update immediately, delete or purge the corresponding cached Worker response.
+### Updating the content API
 
-To deploy, set `AIRTABLE_PAT` as a Worker secret and configure the required Airtable base IDs in the Cloudflare dashboard. Then run `npm run content-worker:deploy` from the project root.
+**Airtable content edits** normally require no deployment. The Worker caches responses for one day in production by default and one week locally. Sponsor responses are cached for one hour in both environments because logo URLs expire.
+
+**Worker code changes** require a separate Worker deployment. Publishing the website does not deploy the API. Run the following steps from the project root.
+
+1. Start from the latest shared branch and check that your working tree contains only the Worker changes you intend to deploy. Wrangler deploys local files, including uncommitted edits.
+2. If the updated API must stop serving previously cached responses immediately, increment `CACHE_VERSION` in `workers/content-api/src/cache.ts` (for example, from `'2'` to `'3'`). This also works for urgent Airtable edits. Check the latest version before choosing a new value and include the change in your PR so teammates do not reuse an old key. Skip this step if cached responses can expire normally.
+3. Run `npm test -- --run workers/content-api/src/index.test.ts` and `npm run content-worker:deploy -- --dry-run`. The dry run checks the Worker bundle without publishing it.
+4. Confirm that `AIRTABLE_PAT` is configured as a Worker secret and the required base IDs are set in the Cloudflare dashboard for `cherryontech-content-api`. Run `npm run content-worker:deploy` and confirm the deployment in Cloudflare.
+5. Open the affected endpoint on the deployed Worker, such as `/api/v1/program-status`. In DevTools, open **Network**, enable **Disable cache**, and reload. Select the API request and open **Headers → Response Headers**. Check that `X-Cache-Version` matches `CACHE_VERSION` in `workers/content-api/src/cache.ts`.
+6. Verify the HTTP status, the expected JSON values, and the affected website page. Both fresh and cached responses report the active cache version. The header alone does not identify a specific deployment or confirm that Airtable was queried.
+
+Changing `CACHE_VERSION` gives **all six endpoints** new cache keys. Each endpoint fetches fresh data on its next cache miss. Deploying without changing the version can reuse old responses. Browser cache controls only bypass the browser cache, and adding `?v=...` to the public URL has no effect on the Worker's cache key.
 
 `workers/content-api/wrangler.jsonc` sets `keep_vars` to `true`, so deployments preserve dashboard variables such as the base IDs. If a variable is also defined in `wrangler.jsonc`, the value in that file takes precedence.
 

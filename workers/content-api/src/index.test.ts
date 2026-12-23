@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import worker from './index'
+import { CACHE_VERSION } from './cache'
 
 const env = {
     AIRTABLE_PAT: 'test-token',
@@ -180,6 +181,34 @@ it('returns only published policy sections in display order across pages', async
         expect(page.get('filterByFormula')).toBe('{Published}=TRUE()')
 })
 
+it('ignores unversioned responses and reuses fresh data across query strings', async () => {
+    const path = 'policies/privacy-policy'
+    const url = 'https://content.example/api/v1/' + path
+    cache.set(url, Response.json({ lastUpdated: '2025-01-01', sections: [] }))
+    airtable.mockResolvedValueOnce(Response.json({ records: [] }))
+
+    const fresh = { lastUpdated: null, sections: [] }
+    const initial = await request(path + '?v=1')
+    expect(initial.headers.get('X-Cache-Version')).toBe(CACHE_VERSION)
+    expect(await initial.json()).toEqual(fresh)
+    const cached = await request(path)
+    expect(cached.headers.get('X-Cache-Version')).toBe(CACHE_VERSION)
+    expect(await cached.json()).toEqual(fresh)
+    expect(airtable).toHaveBeenCalledTimes(1)
+})
+
+it('reports the active version for entries cached before the header was added', async () => {
+    const key = `https://content.example/api/v1/program-status?v=${CACHE_VERSION}`
+    const body = [{ programName: 'Cherry Careers', status: 'Open' }]
+    cache.set(key, Response.json(body, { headers: { Age: '80000' } }))
+
+    const result = await request('program-status')
+    expect(result.headers.get('X-Cache-Version')).toBe(CACHE_VERSION)
+    expect(result.headers.get('Age')).toBe('80000')
+    expect(await result.json()).toEqual(body)
+    expect(airtable).not.toHaveBeenCalled()
+})
+
 it('returns only public volunteer fields and reuses the cached response', async () => {
     airtable.mockResolvedValueOnce(
         Response.json({
@@ -213,7 +242,7 @@ it('returns only public volunteer fields and reuses the cached response', async 
 
 it('replaces old sponsor caches and keeps distinct IDs when sorting identical names', async () => {
     cache.set(
-        'https://content.example/api/v1/sponsors',
+        `https://content.example/api/v1/sponsors?v=${CACHE_VERSION}`,
         Response.json([], {
             headers: { 'Cache-Control': 'public, max-age=86400' },
         })
