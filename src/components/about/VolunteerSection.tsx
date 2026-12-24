@@ -67,6 +67,11 @@ const VolunteerSection = () => {
         return () => controller.abort()
     }, [])
 
+    useEffect(() => {
+        console.log('records in useEffect')
+        console.log(records)
+    }, [records])
+
     const volunteerStatus = (volunteerType: string) => {
         if (error) {
             return { volunteerStatusData: null, error }
@@ -74,6 +79,9 @@ const VolunteerSection = () => {
         if (!records) {
             return { volunteerStatusData: null, error: null }
         }
+
+        console.log('records in volunteerStatus')
+        console.log(records)
 
         const volunteerStatusData = records.filter(
             (record) =>
@@ -132,6 +140,9 @@ const VolunteerSection = () => {
 }
 
 const VolunteerList = ({ records, error, title, url }: VolunteerListProps) => {
+    console.log('records in VolunteerList')
+    console.log(records)
+
     if (error) {
         return (
             <div role="alert">
