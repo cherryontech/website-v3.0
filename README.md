@@ -96,7 +96,7 @@ If you previously set `AIRTABLE_TABLE_NAME` to a custom name, copy its value to 
 
 The three policy endpoints share `AIRTABLE_POLICIES_BASE_ID` and return published records in display order. Program Status uses `AIRTABLE_PROGRAM_STATUS_BASE_ID`.
 
-The volunteers endpoint, `GET /api/v1/volunteers`, reads the `Volunteers` table in the base configured by `AIRTABLE_VOLUNTEERS_BASE_ID` and maps the `Full name`, `Photo`, `First name`, and `Last name` fields to the volunteer API response. The sponsors endpoint, `GET /api/v1/sponsors`, reads the `Sponsors` table in the base configured by `AIRTABLE_SPONSORS_BASE_ID` and maps `Sponsor`, `Logo`, `Active Status`, `Website Link`, and `Display Order`. All endpoints use the shared `AIRTABLE_PAT`.
+The volunteers endpoint, `GET /api/v1/volunteers`, reads the `Volunteers` table in the base configured by `AIRTABLE_VOLUNTEERS_BASE_ID` and maps the `Full name`, `Photo`, `First name`, `Last name`, `Volunteer Type`, and `Focus` fields to the volunteer API response. The sponsors endpoint, `GET /api/v1/sponsors`, reads the `Sponsors` table in the base configured by `AIRTABLE_SPONSORS_BASE_ID` and maps `Sponsor`, `Logo`, `Active Status`, `Website Link`, and `Display Order`. All endpoints use the shared `AIRTABLE_PAT`.
 
 ### Worker source files
 
@@ -105,7 +105,7 @@ Under `workers/content-api/src/`, `index.ts` routes requests and checks the requ
 | File                       | Responsibility                                                                                             |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `routes/policies.ts`       | Terms and Conditions, Privacy Policy, and Code of Conduct, including publication filters and display order |
-| `routes/volunteers.ts`     | Volunteer names and photos                                                                                 |
+| `routes/volunteers.ts`     | Volunteer names, photos, and volunteer type                                                                |
 | `routes/sponsors.ts`       | Sponsor IDs, logos, links, status, and display order                                                       |
 | `routes/program-status.ts` | Program status and date formatting                                                                         |
 | `airtable.ts`              | Authenticated Airtable requests and pagination                                                             |

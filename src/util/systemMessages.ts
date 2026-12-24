@@ -4,4 +4,5 @@ export const systemMessages = {
         headline: 'Temporarily unavailable.',
         uiCopy: 'Unable to fetch {content_type} right now.',
     },
+    failed_empty_state: 'No active cherries listed right now! 🍒',
 }

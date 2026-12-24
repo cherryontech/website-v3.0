@@ -144,11 +144,14 @@ const Programs_Page = () => {
 
             <section
                 className="section-white program-section"
-                aria-labelledby="cherry-launchpad__title"
+                aria-labelledby="launchpad-header-id"
                 id="cherry-launchpad"
             >
                 {/* Mobile version must use the DropdownList component*/}
-                <h2 className="cherry-launchpad__title display-2">
+                <h2
+                    id="launchpad-header-id"
+                    className="cherry-launchpad__title display-2"
+                >
                     Cherry Launchpad
                 </h2>
                 <TabSection
@@ -211,10 +214,13 @@ const Programs_Page = () => {
 
             <section
                 id="cherry-squads"
-                aria-labelledby="cherry-squads__title"
+                aria-labelledby="squads-header-id"
                 className="cherry-squads section-pink"
             >
-                <h2 className="cherry-squads__title display-2">
+                <h2
+                    id="squads-header-id"
+                    className="cherry-squads__title display-2"
+                >
                     Cherry Squads
                 </h2>
                 <div className="cherry-squad__body">
@@ -293,11 +299,14 @@ const Programs_Page = () => {
 
             <section
                 className="section-white program-section"
-                aria-labelledby="cherry-careers__title"
+                aria-labelledby="careers-header-id"
                 id="cherry-careers"
             >
                 {/* Desktop and mobile */}
-                <h2 className="cherry-careers__title display-2">
+                <h2
+                    id="careers-header-id"
+                    className="cherry-careers__title display-2"
+                >
                     Cherry Careers
                 </h2>
 
@@ -359,9 +368,12 @@ const Programs_Page = () => {
                 </div>
             </section>
 
-            <section className="section-still-have-qs section-pink">
+            <section
+                className="section-still-have-qs section-pink"
+                aria-labelledby="questions-header-id"
+            >
                 <div className="shq-content-block">
-                    <h1>Still Have Questions?</h1>
+                    <h1 id="questions-header-id">Still Have Questions?</h1>
                     <p>
                         Reach out to us at{' '}
                         <a

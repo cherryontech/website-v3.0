@@ -1,7 +1,7 @@
 import '../../styles/tab_section.css'
 import { systemMessages } from '../../util/systemMessages'
 import type { SvgComponent } from 'astro/types'
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useState, useEffect, type ReactNode } from 'react'
 import Icon from '../Icon'
 import { assetSrc } from '../../util/assetSrc'
 
@@ -126,6 +126,9 @@ function TabSection<T extends TabItem>({
         .filter(Boolean)
         .join(' ')
 
+    console.log('programStatusData')
+    console.log(programStatusData)
+
     return (
         <>
             {items && (
@@ -160,7 +163,6 @@ function TabSection<T extends TabItem>({
                                                 </p>
                                                 <ul>
                                                     {' '}
-                                                    {/* Change this */}
                                                     <li>
                                                         <div className="list-item-container">
                                                             <div className="font-bold">

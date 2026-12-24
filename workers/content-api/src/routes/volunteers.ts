@@ -3,26 +3,17 @@ import type { Route } from '../types'
 
 interface AirtableVolunteerRecord {
     fields: {
-        'Full name'?: string
-        Photo?: Array<{ url?: string }>
-        'First name'?: string
-        'Last name'?: string
+        'Volunteer Type'?: string
+        Focus?: string
     }
 }
 
-const volunteerFields = [
-    'Full name',
-    'Photo',
-    'First name',
-    'Last name',
-] as const
+const volunteerFields = ['Volunteer Type', 'Focus'] as const
 
 function toVolunteersPayload(records: AirtableVolunteerRecord[]) {
     return records.map(({ fields: recordFields }) => ({
-        fullName: recordFields['Full name'] ?? '',
-        photo: recordFields.Photo?.[0]?.url ?? '',
-        firstName: recordFields['First name'] ?? '',
-        lastName: recordFields['Last name'] ?? '',
+        volunteerType: recordFields['Volunteer Type'] ?? '',
+        focus: recordFields.Focus ?? '',
     }))
 }
 
