@@ -4,7 +4,5 @@
     "main": "src/index.ts",
     "compatibility_date": "2026-10-19",
     "workers_dev": true,
-    "vars": {
-        "AIRTABLE_TABLE_NAME": "Terms and Conditions",
-    },
+    "keep_vars": true,
 }

@@ -60,30 +60,63 @@ Feel free to check [our documentation](https://docs.astro.build) or jump into ou
 
 Pages that use Airtable should retrieve data through the Cloudflare Worker. Keep the Airtable personal access token in the Worker only; never put it in frontend environment variables. A single read-only PAT can serve multiple pages and bases when it has access to each required base. Configure a separate base ID for each Airtable data source.
 
-For local development, copy `workers/terms-api/.dev.vars.example` to `workers/terms-api/.dev.vars`, then set `AIRTABLE_PAT` and the base ID variables required by the pages you are working on. Set `PUBLIC_CONTENT_API_URL` in the root `.env` to the Worker origin; use `http://localhost:8787` locally. Run `npm run terms-worker:dev` and `npm run dev` in separate terminals.
+For local development, copy `workers/content-api/.dev.vars.example` to `workers/content-api/.dev.vars`, then set `AIRTABLE_PAT` and the base ID variables required by the pages you are working on. Set `PUBLIC_CONTENT_API_URL` in the root `.env` to the Worker origin; use `http://localhost:8787` locally. Run `npm run content-worker:dev` and `npm run dev` in separate terminals.
 
-The local Worker caches Airtable responses for one week (with the sole exception of the Sponsor data, which is only cached for one hour to avoid the caching of expired image URLs for the logos) to reduce API calls during development. The deployed Worker uses a one-day cache by default. Airtable changes appear after the cached response expires; to show an update immediately, delete or purge the corresponding cached Worker response.
+### Updating the content API
 
-To deploy, set `AIRTABLE_PAT` as a Cloudflare Worker secret and configure the base ID variables used by the implemented endpoints, then run `npm run terms-worker:deploy`.
+**Airtable content edits** normally require no deployment. The Worker caches responses for one day in production by default and one week locally. Sponsor responses are cached for one hour in both environments because logo URLs expire.
 
-The implemented policy endpoints are `GET /api/v1/policies/terms-and-conditions`, `GET /api/v1/policies/privacy-policy`, and `GET /api/v1/policies/code-of-conduct`. They read published records from the matching tables in the base configured by `AIRTABLE_POLICIES_BASE_ID`, in display order. Terms and Conditions uses `AIRTABLE_TABLE_NAME` when that variable is set.
+**Worker code changes** require a separate Worker deployment. Publishing the website does not deploy the API. Run the following steps from the project root.
 
-The volunteers endpoint, `GET /api/v1/volunteers`, reads the `Volunteers` table in the base configured by `AIRTABLE_VOLUNTEERS_BASE_ID` and maps the `Full name`, `Photo`, `First name`, and `Last name` fields to the volunteer API response. The sponsors endpoint, `GET /api/v1/sponsors`, reads the `Sponsors` table in the base configured by `AIRTABLE_SPONSORS_BASE_ID` and maps `Sponsor`, `Logo`, `Active Status`, `Website Link`, and `Display Order`. All endpoints use the shared `AIRTABLE_PAT`. Set `AIRTABLE_VOLUNTEERS_TABLE_NAME` or `AIRTABLE_SPONSORS_TABLE_NAME` only if a table has a different name.
+1. Start from the latest shared branch and check that your working tree contains only the Worker changes you intend to deploy. Wrangler deploys local files, including uncommitted edits.
+2. If the updated API must stop serving previously cached responses immediately, increment `CACHE_VERSION` in `workers/content-api/src/cache.ts` (for example, from `'2'` to `'3'`). This also works for urgent Airtable edits. Check the latest version before choosing a new value and include the change in your PR so teammates do not reuse an old key. Skip this step if cached responses can expire normally.
+3. Run `npm test -- --run workers/content-api/src/index.test.ts` and `npm run content-worker:deploy -- --dry-run`. The dry run checks the Worker bundle without publishing it.
+4. Confirm that `AIRTABLE_PAT` is configured as a Worker secret and the required base IDs are set in the Cloudflare dashboard for `cherryontech-content-api`. Run `npm run content-worker:deploy` and confirm the deployment in Cloudflare.
+5. Open the affected endpoint on the deployed Worker, such as `/api/v1/program-status`. In DevTools, open **Network**, enable **Disable cache**, and reload. Select the API request and open **Headers → Response Headers**. Check that `X-Cache-Version` matches `CACHE_VERSION` in `workers/content-api/src/cache.ts`.
+6. Verify the HTTP status, the expected JSON values, and the affected website page. Both fresh and cached responses report the active cache version. The header alone does not identify a specific deployment or confirm that Airtable was queried.
 
-### Note about changing field names in Airtable tables
+Changing `CACHE_VERSION` gives **all six endpoints** new cache keys. Each endpoint fetches fresh data on its next cache miss. Deploying without changing the version can reuse old responses. Browser cache controls only bypass the browser cache, and adding `?v=...` to the public URL has no effect on the Worker's cache key.
 
-The file workers/terms-api/src/index.ts, which sets API endpoints for the tables, depends on names of fields in those tables, NOT on the field IDs. The filterByFormula paramter used in index.ts does not support field IDs, so field names are used instead. This means that changing the name of a field in any of the tables will cause the retrieval of that data to break in the index.ts file. If you must change a field name, you will need to change it in the following places in index.ts:
+`workers/content-api/wrangler.jsonc` sets `keep_vars` to `true`, so deployments preserve dashboard variables such as the base IDs. If a variable is also defined in `wrangler.jsonc`, the value in that file takes precedence.
 
-1. The interface for that table (for example: AirtableSponsorRecord for the Sponsors table)
-2. The field array for that table (for example: the sponsorFields constant for the Sponsors table)
-3. The appropriate field for a table's payload function (for example: toSponsorsPayload() for the Sponsors table)
+### Airtable tables
 
-Please note that you can change the name of the base, since index.ts is using the base ID and not its name, unlike with the fields in that table.
+Each endpoint uses the default table name below unless its optional table variable is set. If you rename a table, set the corresponding variable in `workers/content-api/.dev.vars` locally and in the Cloudflare dashboard for the deployed Worker. Renaming a base requires no changes as long as its ID stays the same.
 
-Table names are also used by name, not by table ID. Renaming a table in Airtable breaks the matching request until the new name is used in `workers/terms-api/src/index.ts`. If you must change a table name, update it in these places:
+| GET endpoint                            | Default table        | Optional table variable                    |
+| --------------------------------------- | -------------------- | ------------------------------------------ |
+| `/api/v1/policies/terms-and-conditions` | Terms and Conditions | `AIRTABLE_TERMS_AND_CONDITIONS_TABLE_NAME` |
+| `/api/v1/policies/privacy-policy`       | Privacy Policy       | `AIRTABLE_PRIVACY_POLICY_TABLE_NAME`       |
+| `/api/v1/policies/code-of-conduct`      | Code of Conduct      | `AIRTABLE_CODE_OF_CONDUCT_TABLE_NAME`      |
+| `/api/v1/volunteers`                    | Volunteers           | `AIRTABLE_VOLUNTEERS_TABLE_NAME`           |
+| `/api/v1/sponsors`                      | Sponsors             | `AIRTABLE_SPONSORS_TABLE_NAME`             |
+| `/api/v1/program-status`                | Program Status       | `AIRTABLE_PROGRAM_STATUS_TABLE_NAME`       |
 
-1. For `Terms and Conditions`, `Privacy Policy`, or `Code of Conduct`, change the table name in the `policyEndpoints` object. The Terms and Conditions route uses `AIRTABLE_TABLE_NAME` when that variable is set, so also update that value in `workers/terms-api/wrangler.jsonc` and in the deployed Worker variables. Changing only `policyEndpoints` is not enough while `AIRTABLE_TABLE_NAME` still holds the old name.
-2. For `Volunteers`, `Sponsors`, or `Program Status`, change the default table name in that table's fetch function (`fetchVolunteerRecords`, `fetchSponsorRecords`, or `fetchProgramStatusRecords`).
-3. If the matching table-name variable is set (`AIRTABLE_VOLUNTEERS_TABLE_NAME`, `AIRTABLE_SPONSORS_TABLE_NAME`, or `AIRTABLE_PROGRAM_STATUS_TABLE_NAME`), update that variable in `workers/terms-api/.dev.vars` and in the deployed Worker variables. The fetch function uses the variable when it is set, and falls back to the default name only when it is not.
+If you previously set `AIRTABLE_TABLE_NAME` to a custom name, copy its value to `AIRTABLE_TERMS_AND_CONDITIONS_TABLE_NAME` before deploying. The default name needs no override. Remove the old variable after the new Worker is deployed.
 
-The API URL is built from the base ID and the table name. The base name is not part of that URL, so renaming a base does not require a change in `index.ts` or in `.dev.vars`, as long as the base ID stays the same. Locally those IDs come from `.dev.vars`. The deployed Worker uses the same base ID variables configured for the Worker.
+The three policy endpoints share `AIRTABLE_POLICIES_BASE_ID` and return published records in display order. Program Status uses `AIRTABLE_PROGRAM_STATUS_BASE_ID`.
+
+The volunteers endpoint, `GET /api/v1/volunteers`, reads the `Volunteers` table in the base configured by `AIRTABLE_VOLUNTEERS_BASE_ID` and maps the `Full name`, `Photo`, `First name`, and `Last name` fields to the volunteer API response. The sponsors endpoint, `GET /api/v1/sponsors`, reads the `Sponsors` table in the base configured by `AIRTABLE_SPONSORS_BASE_ID` and maps `Sponsor`, `Logo`, `Active Status`, `Website Link`, and `Display Order`. All endpoints use the shared `AIRTABLE_PAT`.
+
+### Worker source files
+
+Under `workers/content-api/src/`, `index.ts` routes requests and checks the required environment variables. Each route owns its Airtable fields and the format of its API response.
+
+| File                       | Responsibility                                                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `routes/policies.ts`       | Terms and Conditions, Privacy Policy, and Code of Conduct, including publication filters and display order |
+| `routes/volunteers.ts`     | Volunteer names and photos                                                                                 |
+| `routes/sponsors.ts`       | Sponsor IDs, logos, links, status, and display order                                                       |
+| `routes/program-status.ts` | Program status and date formatting                                                                         |
+| `airtable.ts`              | Authenticated Airtable requests and pagination                                                             |
+| `cache.ts`                 | Cache keys, expiration, and replacement of old sponsor responses                                           |
+| `response.ts`              | JSON responses, errors, and CORS                                                                           |
+| `types.ts`                 | Shared environment, data source, and route types                                                           |
+
+### Renaming Airtable fields
+
+The Worker requests fields by name. When you rename a field, update the record interface, field list, and response mapping in the corresponding route file. Keep the JSON property names used by the website stable.
+
+For policy fields, also check the `filterByFormula` expression and the local publication check for `Published`, and the Airtable sort parameter for `Display Order`. The formula requires field names.
+
+Run `npm test -- --run workers/content-api/src/index.test.ts` from the project root to verify the API with mocked Airtable responses. Check the renamed fields against the actual table before deploying.
