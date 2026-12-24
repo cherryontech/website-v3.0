@@ -14,10 +14,8 @@ interface VolunteerListProps {
 }
 
 interface VolunteerResponse {
-    fullName: string
-    photo: string
-    firstName: string
-    lastName: string
+    volunteerType: string
+    focus: string
 }
 
 const VolunteerSection = () => {
@@ -69,6 +67,29 @@ const VolunteerSection = () => {
         return () => controller.abort()
     }, [])
 
+    const volunteerStatus = (volunteerType: string) => {
+        if (error) {
+            return { volunteerStatusData: null, error }
+        }
+        if (!records) {
+            return { volunteerStatusData: null, error: null }
+        }
+
+        const volunteerStatusData = records.filter(
+            (record) =>
+                record.volunteerType === volunteerType &&
+                record.focus !== 'Inactive'
+        )
+
+        return {
+            volunteerStatusData,
+            error: null,
+        }
+    }
+
+    const communitySquadStatus = volunteerStatus('Internal Ops Team')
+    const guestCherriesStatus = volunteerStatus('External Guests')
+
     return (
         <>
             <section
@@ -89,8 +110,8 @@ const VolunteerSection = () => {
                     <div className="volunteer-tables">
                         <h2 className="volunteer-title">The Community Squad</h2>
                         <VolunteerList
-                            records={records}
-                            error={error}
+                            records={communitySquadStatus.volunteerStatusData}
+                            error={communitySquadStatus.error}
                             title="Community Squad members"
                             url="https://airtable.com/embed/appQGB7QVsOOx0rX1/shrtN10W9uJvICrBp"
                         />
@@ -98,8 +119,8 @@ const VolunteerSection = () => {
                     <div>
                         <h2 className="volunteer-title">Guest Cherries</h2>
                         <VolunteerList
-                            records={records}
-                            error={error}
+                            records={guestCherriesStatus.volunteerStatusData}
+                            error={guestCherriesStatus.error}
                             title="Guest cherries"
                             url="https://airtable.com/embed/appQGB7QVsOOx0rX1/shrHSd5CTlUEzeYuj"
                         />
@@ -150,7 +171,7 @@ const EmptyStateCard = () => {
         <div className="empty-state-card">
             <div className="text-container">
                 <h3 className="font-bold">
-                    No active cherries listed right now! 🍒
+                    {systemMessages.failed_empty_state}
                 </h3>
                 <p>
                     We’re currently between cohort cycles and updating our

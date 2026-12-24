@@ -11,7 +11,7 @@ const ImpactCard = ({ imageName, title, text, titleSize }: ImpactCardProps) => {
     return (
         <div className="impact-card">
             <div className="impact-card-image">
-                <img src={imageName} alt="" />
+                <img src={imageName} alt={`Card image for ${title}`} />
             </div>
             <div className="impact-card-content">
                 <div

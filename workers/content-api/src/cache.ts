@@ -1,7 +1,7 @@
 import { jsonResponse } from './response'
 import type { Route } from './types'
 
-export const CACHE_VERSION = '2'
+export const CACHE_VERSION = '4'
 
 function withCacheVersion(response: Response): Response {
     // Cached responses can have read-only headers.

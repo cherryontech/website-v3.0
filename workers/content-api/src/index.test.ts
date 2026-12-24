@@ -215,10 +215,7 @@ it('returns only public volunteer fields and reuses the cached response', async 
             records: [
                 {
                     fields: {
-                        'Full name': 'Sam Lee',
-                        'First name': 'Sam',
-                        'Last name': 'Lee',
-                        Photo: [{ url: 'https://example.org/photo' }],
+                        Focus: 'Website Revamp',
                         Notes: 'Internal',
                     },
                 },
@@ -229,10 +226,8 @@ it('returns only public volunteer fields and reuses the cached response', async 
     expect(result.headers.get('Cache-Control')).toBe('public, max-age=86400')
     const body = [
         {
-            fullName: 'Sam Lee',
-            firstName: 'Sam',
-            lastName: 'Lee',
-            photo: 'https://example.org/photo',
+            volunteerType: 'Internal Ops Team',
+            focus: 'Website Revamp',
         },
     ]
     expect(await result.json()).toEqual(body)
